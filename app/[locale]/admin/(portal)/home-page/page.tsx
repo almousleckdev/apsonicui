@@ -8,11 +8,12 @@ import { HeroSectionEditor } from '@/components/admin/homepage/HeroSectionEditor
 import { FeaturedModelsEditor } from '@/components/admin/homepage/FeaturedModelsEditor';
 import { LineupCategoriesEditor } from '@/components/admin/homepage/LineupCategoriesEditor';
 import { TestimonialsEditor } from '@/components/admin/homepage/TestimonialsEditor';
+import { HomePagePreviewModal } from '@/components/admin/homepage/HomePagePreviewModal';
 import { useToast } from '@/components/ui/Toast';
 import { validateTestimonials } from '@/lib/homepage/testimonials';
 import { homepageService } from '@/services/homepage-service';
 import { HomePageConfig, DEFAULT_HOMEPAGE_CONFIG } from '@/lib/types/homepage';
-import { Save, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { Save, RefreshCw, CheckCircle2, Eye } from 'lucide-react';
 
 export default function AdminHomePage() {
   const [config, setConfig] = useState<HomePageConfig>(DEFAULT_HOMEPAGE_CONFIG);
@@ -56,6 +57,7 @@ export default function AdminHomePage() {
     }
   };
 
+  const [showPreview, setShowPreview] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
 
   const handleReset = () => {
@@ -94,6 +96,13 @@ export default function AdminHomePage() {
             )}
             <button
               type="button"
+              onClick={() => setShowPreview(true)}
+              className="inline-flex items-center gap-2 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5" /> <T id="home.preview" />
+            </button>
+            <button
+              type="button"
               onClick={handleReset}
               className="inline-flex items-center gap-2 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
             >
@@ -128,6 +137,12 @@ export default function AdminHomePage() {
           onVisibleChange={(showVoices) => setConfig((current) => ({ ...current, visibility: { ...current.visibility, showVoices } }))}
           errors={testimonialErrors}
           showErrors={showTestimonialErrors}
+        />
+
+        <HomePagePreviewModal
+          isOpen={showPreview}
+          onClose={() => setShowPreview(false)}
+          config={config}
         />
 
         <ActionModal
