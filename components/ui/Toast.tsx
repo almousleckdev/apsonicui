@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -77,12 +77,15 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [removeToast]);
 
-  const toast = {
+  // Memoized so consumers that put `toast` in a hook dependency array (e.g. a data-loading
+  // effect) don't re-run every time a toast is shown — a fresh object here would change
+  // identity on every render and re-trigger those effects, discarding unsaved form state.
+  const toast = useMemo(() => ({
     success: (msg: string, opts?: ToastOptions) => addToast('success', msg, opts),
     error: (msg: string, opts?: ToastOptions) => addToast('error', msg, opts),
     warning: (msg: string, opts?: ToastOptions) => addToast('warning', msg, opts),
     info: (msg: string, opts?: ToastOptions) => addToast('info', msg, opts),
-  };
+  }), [addToast]);
 
   return (
     <ToastContext.Provider value={{ toast }}>

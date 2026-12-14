@@ -7,10 +7,11 @@ import {
 
 export interface ProductHeroContent {
   headlineLines: Array<{ text: string; color: 'white' | 'brand' }>;
-  left: string;
-  middle: string;
-  right: string;
-  rider: string;
+  left?: string;
+  middle?: string;
+  right?: string;
+  /** The admin-uploaded hero image; absent when none was uploaded (no stock-photo fallback). */
+  rider?: string;
   topLeftBadge?: string;
 }
 
@@ -22,7 +23,8 @@ export interface KeyFeatureMetric {
 
 export interface KeyFeatureItem {
   title: string;
-  image: string;
+  /** Absent when the admin hasn't uploaded a performance image (no stock-photo fallback). */
+  image?: string;
   tall?: boolean;
   layout: 'below' | 'inline-top' | 'bottom-left' | 'bottom-right';
   label?: string;
@@ -103,6 +105,8 @@ export interface ProductTechSpecsContent {
 
 export interface ProductDetailData {
   id: string;
+  /** The backend's numeric product id, when the content came from the live API. Used to record page views. */
+  numericId?: number;
   hero: ProductHeroContent;
   keyFeatures: KeyFeatureItem[];
   storySplit: ProductStorySplitContent;

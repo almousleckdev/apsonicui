@@ -27,27 +27,15 @@ export const ProductSpecBanner: React.FC<ProductSpecBannerProps> = ({
   const isRight = align === "right";
   const slideFrom = isRight ? 48 : -48;
 
-  if (index === 0 || index === 1 || index === 2 || content?.imageUrl) {
-    let imgSrc = content?.imageUrl || content?.background || "";
-    const imgWidth = 2000;
-    let imgHeight = 1028;
-    let imgAlt = content?.titleLines?.join(" ") || "APSONIC Specification";
+  const imgSrc = content?.imageUrl || content?.background || "";
 
-    if (!imgSrc) {
-      if (index === 0) {
-        imgSrc = "/products/details/thirdsection.jpg";
-        imgHeight = 1028;
-        imgAlt = "APSONIC Frame Specification";
-      } else if (index === 1) {
-        imgSrc = "/products/details/fourthsection.jpg";
-        imgHeight = 1033;
-        imgAlt = "APSONIC Rear Carrier Specification";
-      } else {
-        imgSrc = "/products/details/fivessection.jpg";
-        imgHeight = 1032;
-        imgAlt = "APSONIC Engine Specification";
-      }
-    }
+  // No image for this banner at all — nothing to show for it (no stock-photo substitute).
+  if (!imgSrc) return null;
+
+  if (index === 0 || index === 1 || index === 2 || content?.imageUrl) {
+    const imgWidth = 2000;
+    const imgHeight = 1028;
+    const imgAlt = content?.titleLines?.join(" ") || "APSONIC Specification";
 
     return (
       <section className="isolate relative z-0 overflow-hidden bg-zinc-950 select-none border-t border-zinc-900 w-full">

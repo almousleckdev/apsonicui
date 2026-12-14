@@ -4,6 +4,7 @@ import { ProductKeyFeatures } from "@/components/products/detail/ProductKeyFeatu
 import { ProductStorySplit } from "@/components/products/detail/ProductStorySplit";
 import { ProductSpecBanner } from "@/components/products/detail/ProductSpecBanner";
 import { ProductTechSpecs } from "@/components/products/detail/ProductTechSpecs";
+import { ProductViewTracker } from "@/components/products/detail/ProductViewTracker";
 import { productService } from "@/services/product";
 import { getProductDetailContent } from "@/lib/data/product-detail";
 import type { ProductDetailData } from "@/lib/data/product-detail";
@@ -31,17 +32,18 @@ async function resolveProductDetail(
           { text: liveDetail.modelName, color: 'brand' as const },
           { text: 'POWER & RELIABILITY', color: 'white' as const },
         ],
-        left: liveDetail.coverImageUrl || "/categories/弯梁车/AP110-A PLUS(白).png",
-        middle: liveDetail.coverImageUrl || "/categories/弯梁车/AP110-A PLUS(白).png",
-        right: liveDetail.coverImageUrl || "/categories/弯梁车/AP110-A PLUS(白).png",
-        rider: liveDetail.heroImageUrl || liveDetail.coverImageUrl || "/products/details/producdetailhero.jpg",
+        left: liveDetail.coverImageUrl,
+        middle: liveDetail.coverImageUrl,
+        // Only the admin-uploaded hero image belongs here — no fallback to the cover or any
+        // other field, so a missing hero image hides the section instead of showing the wrong picture.
+        rider: liveDetail.heroImageUrl,
       };
 
       // 2. Key Features Section
       const keyFeatures = [
         {
           title: "Superior Performance & Stability",
-          image: liveDetail.performanceImageUrl || "/products/details/performance.jpg",
+          image: liveDetail.performanceImageUrl,
           layout: "below" as const,
         },
       ];
@@ -51,6 +53,8 @@ async function resolveProductDetail(
         title: liveDetail.modelName,
         description: `${liveDetail.modelName} — Built for reliability, optimal fuel economy, and exceptional durability across all terrains.`,
         background: "/images/products/detail/aloba/split-bg.png",
+        // No admin colors uploaded means no color-variant section — the component already
+        // hides itself when `variants` is empty, so no synthetic placeholder variant here.
         variants: liveDetail.colors?.length > 0
           ? liveDetail.colors.map((c) => ({
               id: String(c.id || c.colorName),
@@ -58,32 +62,26 @@ async function resolveProductDetail(
               dotColor: c.hexCode,
               image: c.imageUrl,
             }))
-          : [
-              { id: "def-white", colorLabel: "White", dotColor: "#FFFFFF", image: liveDetail.coverImageUrl || "/categories/弯梁车/AP110-A PLUS(白).png" },
-            ],
+          : [],
       };
 
       // 4. Middle Specification Section Banners (Section 3, 4, 5...)
-      const defaultBanners = [
-        { id: "b-1", background: "/products/details/thirdsection.jpg", align: "left" as const, titleLines: ["REINFORCED CHASSIS"], description: "Heavy duty frame built for durability" },
-        { id: "b-2", background: "/products/details/fourthsection.jpg", align: "left" as const, titleLines: ["EXTENDED CARRIER"], description: "High load rear carrier for transport" },
-        { id: "b-3", background: "/products/details/fivessection.jpg", align: "left" as const, titleLines: ["COMBUSTION ENGINE"], description: "Fuel efficient high torque engine" },
-      ];
-
-      const specBanners = liveDetail.specBanners?.length > 0
-        ? liveDetail.specBanners.map((b, i) => ({
-            id: String(b.id || i),
-            background: b.imageUrl || defaultBanners[i % defaultBanners.length].background,
-            align: "left" as const,
-            titleLines: [b.title || `SPECIFICATION ${i + 1}`],
-            description: b.description || "",
-            metric: b.metricLabel ? {
-              label: b.metricLabel,
-              value: Number(b.metricValue) || 0,
-              unit: b.metricUnit || "",
-            } : undefined,
-          }))
-        : defaultBanners;
+      // Only banners the admin actually gave an image for are shown — a banner with no
+      // image is dropped rather than filled in with a stock photo.
+      const specBanners = (liveDetail.specBanners || [])
+        .filter((b) => b.imageUrl)
+        .map((b, i) => ({
+          id: String(b.id || i),
+          background: b.imageUrl,
+          align: "left" as const,
+          titleLines: [b.title || `SPECIFICATION ${i + 1}`],
+          description: b.description || "",
+          metric: b.metricLabel ? {
+            label: b.metricLabel,
+            value: Number(b.metricValue) || 0,
+            unit: b.metricUnit || "",
+          } : undefined,
+        }));
 
       // 5. Technical Specifications Table (Key Metrics + Full Specs)
       const techSpecs = {
@@ -143,6 +141,7 @@ async function resolveProductDetail(
 
       return {
         id: liveDetail.slug,
+        numericId: liveDetail.id,
         hero,
         keyFeatures,
         storySplit,
@@ -179,6 +178,8 @@ export default async function ProductDetailPage({
 
   return (
     <main className="bg-zinc-950 min-h-screen">
+      {content.numericId != null && <ProductViewTracker productId={content.numericId} />}
+
       {/* 1. Hero Section: Top Full-Bleed Parallax Picture */}
       <ProductHero content={content.hero} productId={content.id} />
 

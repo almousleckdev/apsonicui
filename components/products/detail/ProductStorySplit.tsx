@@ -93,7 +93,7 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
       <div className="relative mt-4 h-70 w-full sm:h-100 lg:h-120">
         {/* Next variant peeking in from the right edge */}
         {canSwipe && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full max-w-2xl translate-x-[55%] opacity-25 sm:translate-x-[50%]">
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full max-w-4xl translate-x-[55%] opacity-25 sm:translate-x-[50%]">
             <Image
               src={next.image || "/categories/弯梁车/AP110-A PLUS(白).png"}
               alt=""
@@ -106,7 +106,7 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
 
         {/* Active variant - draggable on touch/mouse to swipe between colors */}
         <motion.div
-          className="relative z-10 mx-auto h-full w-full max-w-2xl"
+          className="relative z-10 mx-auto h-full w-full max-w-4xl"
           drag={canSwipe ? "x" : false}
           dragElastic={0.15}
           dragConstraints={{ left: 0, right: 0 }}

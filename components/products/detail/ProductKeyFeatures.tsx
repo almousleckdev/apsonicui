@@ -11,8 +11,9 @@ interface ProductKeyFeaturesProps {
 
 export const ProductKeyFeatures: React.FC<ProductKeyFeaturesProps> = ({ content }) => {
   const reduceMotion = useReducedMotion();
-  // The page puts the admin-uploaded performance image in the first key-feature item.
-  const perfSrc = content?.[0]?.image || "/products/details/performance.jpg";
+  // The page puts the admin-uploaded performance image in the first key-feature item — no stock fallback.
+  const perfSrc = content?.[0]?.image;
+  if (!perfSrc) return null;
 
   return (
     <section className="isolate relative z-0 overflow-hidden bg-zinc-950 select-none border-t border-zinc-900 w-full">
