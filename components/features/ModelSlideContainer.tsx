@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -17,6 +17,9 @@ interface ModelSlideContainerProps {
   preloadBackgrounds: string[];
   onPrev: () => void;
   onNext: () => void;
+  /** The bike picture actually on screen right now (after its own crossfade finishes), so the
+   * caller can hold the model name/heading in step with it instead of switching ahead of the picture. */
+  onShownChange?: (shown: string) => void;
 }
 
 // One easing and one duration for everything: a slow, soft dissolve with the new picture settling in from slightly larger.
@@ -31,9 +34,14 @@ export const ModelSlideContainer: React.FC<ModelSlideContainerProps> = ({
   preloadBackgrounds,
   onPrev,
   onNext,
+  onShownChange,
 }) => {
   const bikes = useCrossfadeLayers(activeImage, preloadImages);
   const backgrounds = useCrossfadeLayers(background, preloadBackgrounds);
+
+  useEffect(() => {
+    onShownChange?.(bikes.shown);
+  }, [bikes.shown, onShownChange]);
 
   return (
     <div className="relative w-full max-w-[1100px] mx-auto flex items-center justify-between gap-4 h-[260px] sm:h-[400px] lg:h-[480px]">

@@ -35,10 +35,25 @@ export const RecommendedModels: React.FC<RecommendedModelsProps> = ({ className,
   const currentModel = models[currentIndex] || models[0];
   const activeImage = selectedColorImages[currentModel.id] || currentModel.image;
 
+  // The name/heading and colour dots follow whichever picture is actually on screen, not the
+  // target of an in-flight transition — otherwise, on a slow picture load, the heading and dots
+  // jump to the next model a second or more before its picture does, out of step with each other.
+  const [shownModelId, setShownModelId] = useState(currentModel.id);
+  // Not memoized: `models` is a fresh array each render (filtered from `initialConfig`), so there is
+  // nothing stable to key a useCallback on — ModelSlideContainer's effect dep below is the guard instead.
+  const handleShownChange = (shownSrc: string) => {
+    const owner = models.find((m) => m.image === shownSrc || m.colors?.some((c) => c.image === shownSrc));
+    if (owner) setShownModelId(owner.id);
+  };
+  const displayedModel = models.find((m) => m.id === shownModelId) || currentModel;
+
   // Each model has its own background; empty means none. Only safe site paths are used.
   const backgroundOf = (model: HomeFeaturedModelItem) => (isSafeImagePath(model.background) ? model.background! : "");
 
   const handleColorSelect = (image: string) => {
+    // Keyed by currentModel, not displayedModel: the autoplay effect below schedules its timers off
+    // currentModel/activeImage, so a closure captured right after a model switch (before the picture
+    // has actually finished crossfading in) must still resolve to the same model the effect tracks.
     setSelectedColorImages((prev) => ({ ...prev, [currentModel.id]: image }));
   };
 
@@ -64,6 +79,8 @@ export const RecommendedModels: React.FC<RecommendedModelsProps> = ({ className,
   // What the autoplay shows after this picture: the next colour of this model, or the first picture of the next model.
   // A colour the editor has added but not yet given a picture cannot be shown.
   const colors = (currentModel.colors ?? []).filter((c) => c.image);
+  // The colour dots shown to the visitor follow the on-screen (displayed) model, same as the heading above.
+  const displayColors = (displayedModel.colors ?? []).filter((c) => c.image);
   const colorAt = colors.findIndex((c) => c.image === activeImage);
   const nextColorImage = colors.length > 0 && colorAt < colors.length - 1 ? colors[colorAt + 1].image : undefined;
   const nextModel = models[(currentIndex + 1) % models.length];
@@ -98,7 +115,7 @@ export const RecommendedModels: React.FC<RecommendedModelsProps> = ({ className,
         {/* Every model name stays in the page and only fades, so the name changes together with the picture. */}
         <div className="text-center mb-8 h-16 relative flex items-center justify-center overflow-hidden">
           {models.map((model) => {
-            const isActive = model.id === currentModel.id;
+            const isActive = model.id === displayedModel.id;
             return (
               <h3
                 key={model.id}
@@ -123,6 +140,7 @@ export const RecommendedModels: React.FC<RecommendedModelsProps> = ({ className,
           preloadBackgrounds={[backgroundOf(nextModel)]}
           onPrev={handlePrev}
           onNext={handleNext}
+          onShownChange={handleShownChange}
         />
 
         <div className="flex md:hidden justify-center gap-4 mt-6 mb-4">
@@ -134,9 +152,9 @@ export const RecommendedModels: React.FC<RecommendedModelsProps> = ({ className,
           </button>
         </div>
 
-        {colors.length > 0 && (
+        {displayColors.length > 0 && (
           <div className="flex justify-center gap-3.5 mb-10 mt-8">
-            {colors.map((color) => {
+            {displayColors.map((color) => {
               const isSelected = activeImage === color.image;
               return (
                 <button
