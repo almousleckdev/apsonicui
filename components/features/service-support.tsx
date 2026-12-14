@@ -1,13 +1,24 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { useLocale } from "next-intl";
 import { StoreQueryPanel } from "../service/StoreQueryPanel";
 import { StoreListPanel } from "../service/StoreListPanel";
-import { AfricaMapPanel } from "../service/AfricaMapPanel";
 import { useServiceSupport } from "@/hooks/useServiceSupport";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+// mapbox-gl (~200KB+ gzipped, plus its CSS) is pulled in only when this section actually mounts a map, instead of
+// being bundled into every page that renders ServiceSupport (the homepage).
+const AfricaMapPanel = dynamic(
+  () => import("../service/AfricaMapPanel").then((m) => m.AfricaMapPanel),
+  { ssr: false, loading: () => <div className="w-full h-full animate-pulse bg-zinc-800" /> }
+);
+
+// Tailwind's `lg` breakpoint - keep in sync with the `lg:` classes below.
+const LARGE_VIEWPORT_QUERY = "(min-width: 1024px)";
 
 interface ServiceSupportProps {
   className?: string;
@@ -31,6 +42,12 @@ export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className }) => 
     handleCountrySelect,
   } = useServiceSupport();
 
+  // Only one map instance is ever mounted at a time: CSS `hidden` doesn't
+  // unmount the other copy, so rendering both unconditionally used to create
+  // two simultaneous Mapbox GL contexts (and two geojson fetches) on every
+  // page load. `null` means "viewport not known yet" - render neither.
+  const isLargeViewport = useMediaQuery(LARGE_VIEWPORT_QUERY);
+
   return (
     <section className={cn("w-full py-20 bg-white border-b border-zinc-100 relative z-10", className)}>
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -49,16 +66,18 @@ export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className }) => 
         <div className="relative w-full h-auto min-h-[580px] lg:h-[650px] bg-zinc-900 rounded-3xl overflow-hidden shadow-2xl border border-zinc-800">
           
           {/* 1. Map Panel (Full Background, hidden on mobile) */}
-          <div className="absolute inset-0 z-0 hidden lg:block">
-            <AfricaMapPanel
-              selectedCountry={selectedCountry}
-              onCountrySelect={handleCountrySelect}
-              userLocation={queryType === "nearby" ? userLocation : null}
-              showOnlyUserLocation={queryType === "nearby"}
-              className="w-full h-full"
-              padding={{ left: 660, top: 24, bottom: 24, right: 24 }}
-            />
-          </div>
+          {isLargeViewport && (
+            <div className="absolute inset-0 z-0 hidden lg:block">
+              <AfricaMapPanel
+                selectedCountry={selectedCountry}
+                onCountrySelect={handleCountrySelect}
+                userLocation={queryType === "nearby" ? userLocation : null}
+                showOnlyUserLocation={queryType === "nearby"}
+                className="w-full h-full"
+                padding={{ left: 660, top: 24, bottom: 24, right: 24 }}
+              />
+            </div>
+          )}
 
           {/* 2. Apple-like Vignette Shadow Over Map */}
           <div className="absolute inset-0 pointer-events-none z-10 hidden lg:block bg-gradient-to-r from-zinc-950/40 via-transparent to-zinc-950/20" />
@@ -99,15 +118,17 @@ export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className }) => 
           </div>
 
           {/* Mobile Fallback Map Indicator */}
-          <div className="lg:hidden w-full h-[300px] relative border-t border-zinc-800 bg-zinc-950">
-            <AfricaMapPanel
-              selectedCountry={selectedCountry}
-              onCountrySelect={handleCountrySelect}
-              userLocation={queryType === "nearby" ? userLocation : null}
-              showOnlyUserLocation={queryType === "nearby"}
-              className="w-full h-full"
-            />
-          </div>
+          {isLargeViewport === false && (
+            <div className="lg:hidden w-full h-[300px] relative border-t border-zinc-800 bg-zinc-950">
+              <AfricaMapPanel
+                selectedCountry={selectedCountry}
+                onCountrySelect={handleCountrySelect}
+                userLocation={queryType === "nearby" ? userLocation : null}
+                showOnlyUserLocation={queryType === "nearby"}
+                className="w-full h-full"
+              />
+            </div>
+          )}
 
         </div>
 

@@ -68,27 +68,37 @@ export const processCountryFeatures = (features: Feature[]): Feature[] =>
     };
   });
 
+/** In-memory cache so repeated mounts (or multiple panels) reuse one fetch instead of re-downloading the dataset. */
+let cachedGeoJsonPromise: Promise<FeatureCollection | null> | null = null;
+
 /**
  * Fetch and process African countries GeoJSON
  */
 export const fetchAfricanGeoJSON = async (): Promise<FeatureCollection | null> => {
+  if (!cachedGeoJsonPromise) {
+    cachedGeoJsonPromise = fetchAfricanGeoJSONUncached().then((result) => {
+      // Don't cache a failed fetch - let a later call retry.
+      if (result === null) cachedGeoJsonPromise = null;
+      return result;
+    });
+  }
+  return cachedGeoJsonPromise;
+};
+
+const fetchAfricanGeoJSONUncached = async (): Promise<FeatureCollection | null> => {
   try {
     let worldGeoJson: FeatureCollection | null = null;
     
     // Try each source in order
     for (const url of GEOJSON_SOURCES) {
       try {
-        console.log(`[GeoJSON] Attempting to fetch from: ${url}`);
         const response = await fetch(url);
         if (response.ok) {
           worldGeoJson = await response.json();
-          console.log(`[GeoJSON] Successfully fetched GeoJSON from: ${url}`);
           break;
-        } else {
-          console.warn(`[GeoJSON] Fetch returned status ${response.status} from: ${url}`);
         }
-      } catch (error) {
-        console.warn(`[GeoJSON] Failed to fetch from ${url}:`, error);
+      } catch {
+        // Try the next source.
       }
     }
 
@@ -100,7 +110,6 @@ export const fetchAfricanGeoJSON = async (): Promise<FeatureCollection | null> =
     const africanFeatures = filterAfricanCountries(worldGeoJson);
 
     if (africanFeatures.length === 0) {
-      console.warn('No African countries found in GeoJSON');
       return null;
     }
 

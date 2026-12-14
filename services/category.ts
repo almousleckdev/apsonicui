@@ -41,6 +41,7 @@ export const categoryService = {
       requiresAuth: false,
       silent: true,
       retryCount: 1,
+      next: { revalidate: 300 },
     });
     return res.data;
   },
@@ -53,6 +54,7 @@ export const categoryService = {
       requiresAuth: false,
       silent: true,
       retryCount: 1,
+      next: { revalidate: 300 },
     });
     return res.data;
   },

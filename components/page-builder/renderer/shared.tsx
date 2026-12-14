@@ -8,6 +8,7 @@ import { localized } from '@/lib/page-builder/document';
 import { colorWithAlpha, readableText, safeColor } from '@/lib/page-builder/colors';
 import { resolveButton, resolveStyle, textStyle, type ResolvedStyle } from '@/lib/page-builder/style';
 import type { Locale, PageSection } from '@/lib/page-builder/types';
+import { bypassImageOptimizer } from '@/lib/media/safe-path';
 
 /** Everything a section renderer needs besides its own content. */
 export interface RenderContext {
@@ -66,7 +67,7 @@ export function CoverImage({ src, alt = '', size = 'cover', position = 'center',
       </div>
     );
   }
-  return <Image src={src} alt={alt} fill sizes={sizes} unoptimized priority={priority} className={className} style={{ objectFit: fit, objectPosition: position }} />;
+  return <Image src={src} alt={alt} fill sizes={sizes} unoptimized={bypassImageOptimizer(src)} priority={priority} className={className} style={{ objectFit: fit, objectPosition: position }} />;
 }
 
 /** A tint over a picture or color. {@code mode} "solid" is even; "bottom"/"top" fade toward that edge. */

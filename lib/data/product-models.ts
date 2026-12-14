@@ -1,6 +1,19 @@
 import type { ProductModel, ProductFilters } from '@/lib/types/products';
+import type { ProductListItem } from '@/services/product';
 import { TWO_WHEELER_MODELS } from './models/two-wheelers';
 import { TRICYCLE_MODELS } from './models/tricycles';
+
+/** The backend's product list shape, mapped to what the catalog grid/filters expect. */
+export const mapProductListItemsToModels = (items: ProductListItem[]): ProductModel[] =>
+  items.map((p) => ({
+    id: p.slug || String(p.id),
+    model: p.model,
+    brand: p.brand || 'apsonic',
+    category: p.categorySlug || p.category?.toLowerCase() || 'street',
+    displacement: p.displacement,
+    image: p.image || '/categories/弯梁车/AP110-A PLUS(白).png',
+    brandId: p.brand || 'apsonic',
+  }));
 
 export const PRODUCT_MODELS: ProductModel[] = [
   ...TWO_WHEELER_MODELS,

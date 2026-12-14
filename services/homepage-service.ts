@@ -15,6 +15,7 @@ export const homepageService = {
         method: 'GET',
         requiresAuth: false,
         silent: true, // Don't toast if it doesn't exist yet
+        next: { revalidate: 120 },
       });
       
       if (response.data && response.data.configValue) {

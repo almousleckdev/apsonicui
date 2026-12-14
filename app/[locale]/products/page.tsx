@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ProductsContent } from "@/components/products/ProductsContent";
+import { productService } from "@/services/product";
+import { mapProductListItemsToModels } from "@/lib/data/product-models";
 
 export async function generateMetadata({
   params,
@@ -69,10 +71,15 @@ function ProductsSkeleton() {
   );
 }
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  // Fetched server-side so the catalog is already in the first response's HTML instead of
+  // behind a client-only fetch waterfall (see services/product.ts for its revalidate window).
+  const items = await productService.getProducts({ size: 100 });
+  const initialProducts = items.length > 0 ? mapProductListItemsToModels(items) : [];
+
   return (
     <Suspense fallback={<ProductsSkeleton />}>
-      <ProductsContent />
+      <ProductsContent initialProducts={initialProducts} />
     </Suspense>
   );
 }

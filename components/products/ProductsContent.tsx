@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ProductFilters } from "./ProductFilters";
 import { ProductModelCard } from "./ProductModelCard";
-import type { ProductFilters as ProductFiltersType } from "@/lib/types/products";
+import type { ProductFilters as ProductFiltersType, ProductModel } from "@/lib/types/products";
 import { useProductFilters } from "@/hooks/useProductFilters";
 import { groupProductsByCategory } from "@/lib/data/product-models";
 import { motion } from "framer-motion";
@@ -53,7 +53,11 @@ function filtersFromSearchParams(searchParams: URLSearchParams): ProductFiltersT
   return initialFilters;
 }
 
-export function ProductsContent() {
+interface ProductsContentProps {
+  initialProducts?: ProductModel[];
+}
+
+export function ProductsContent({ initialProducts = [] }: ProductsContentProps) {
   const t = useTranslations("products");
   const searchParams = useSearchParams();
   const [prevParams, setPrevParams] = useState(searchParams.toString());
@@ -67,7 +71,7 @@ export function ProductsContent() {
     setFilters(filtersFromSearchParams(searchParams));
   }
 
-  const { filteredProducts, loading } = useProductFilters(filters);
+  const { filteredProducts, loading } = useProductFilters(filters, initialProducts);
   const groupedProducts = groupProductsByCategory(filteredProducts);
 
   return (
