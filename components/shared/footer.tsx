@@ -135,10 +135,11 @@ export const Footer: React.FC = () => {
 
   return (
     <footer
-      className="w-full text-white relative bg-zinc-950 border-t border-zinc-900"
+      className="w-full text-white relative bg-[#161616] border-t border-black"
       style={{
+        // A bit darker than the nav bar's charcoal; the photo stays, but the near-opaque overlay keeps it dark.
         backgroundImage:
-          "linear-gradient(to top, rgba(9, 9, 11, 0.98), rgba(9, 9, 11, 0.9)), url('/videos/footerimage.jpg')",
+          "linear-gradient(to top, rgba(22, 22, 22, 0.98), rgba(22, 22, 22, 0.92)), url('/videos/footerimage.jpg')",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

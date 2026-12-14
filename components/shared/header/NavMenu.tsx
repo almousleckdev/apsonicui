@@ -31,8 +31,8 @@ export const NavMenu: React.FC<NavMenuProps> = ({
         const isProducts = item.hasDropdown;
         const hasChildren = item.children.length > 0 && !isProducts;
         const linkClass = cn(
-          'text-sm font-medium transition-colors hover:text-[#FFD700] flex items-center gap-1 relative py-1',
-          isActive ? 'text-[#FFD700]' : isTransparentPage && !isScrolled ? 'text-[#E0E0E0]' : 'text-white'
+          'text-sm font-medium transition-colors hover:text-[#00A651] flex items-center gap-1 relative py-1',
+          isActive ? 'text-[#00A651]' : isTransparentPage && !isScrolled ? 'text-[#E0E0E0]' : 'text-white'
         );
         const content = (
           <>
@@ -41,7 +41,7 @@ export const NavMenu: React.FC<NavMenuProps> = ({
             {isActive && (
               <motion.span
                 layoutId="activeNavIndicator"
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FFD700]"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#00A651]"
                 transition={{ type: 'spring', stiffness: 350, damping: 30 }}
               />
             )}

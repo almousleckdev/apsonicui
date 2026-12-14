@@ -33,7 +33,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           'appearance-none rounded-full outline-none border transition-all duration-200 text-center font-semibold text-xs px-5 h-9 cursor-pointer focus:ring-2 focus:ring-brand-green/30',
           isTransparentPage && !isScrolled
             ? 'bg-white/10 border-white/20 text-white focus:bg-white/20 focus:border-white/40'
-            : 'bg-[#046e3e] border-[#035932] text-white focus:bg-[#035932] focus:border-[#024627]'
+            : 'bg-[#1E1E1E] border-[#161616] text-white focus:bg-[#161616] focus:border-[#0E0E0E]'
         )}
         style={{
           WebkitAppearance: 'none',
@@ -45,7 +45,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           <option
             key={opt.value}
             value={opt.value}
-            className="bg-[#058B4F] text-white text-left font-sans"
+            className="bg-[#282828] text-white text-left font-sans"
           >
             {opt.label}
           </option>

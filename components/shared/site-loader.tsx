@@ -120,11 +120,11 @@ export const SiteLoader: React.FC = () => {
               className="relative w-[180px] h-[30px]"
             >
               <Image
-                src="/images/logo/apsoniclogo.png"
+                src="/images/logo/apsoniclogo-green.png"
                 alt="APSONIC"
                 fill
                 sizes="(max-width: 768px) 180px, 180px"
-                className="object-contain filter brightness-[10]"
+                className="object-contain"
                 priority
               />
             </motion.div>

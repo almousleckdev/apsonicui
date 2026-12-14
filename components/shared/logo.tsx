@@ -16,8 +16,8 @@ export const Logo: React.FC<LogoProps> = ({
 }) => {
   const sizeClasses = {
     sm: { image: "h-4 w-auto", tagline: "text-[10px] mt-0.5" },
-    md: { image: "h-5 w-auto", tagline: "text-xs mt-1" },
-    lg: { image: "h-7 w-auto", tagline: "text-sm mt-1.5" },
+    md: { image: "h-5 w-auto", tagline: "text-xs mt-0.5" },
+    lg: { image: "h-7 w-auto", tagline: "text-sm mt-1" },
   };
 
   const currentSize = sizeClasses[size];
@@ -26,13 +26,13 @@ export const Logo: React.FC<LogoProps> = ({
     <Link
       href="/"
       className={cn(
-        "flex items-center gap-3 group transition-opacity hover:opacity-90",
+        "flex flex-col items-center group transition-opacity hover:opacity-90",
         className,
       )}
     >
       <div className="relative flex-shrink-0">
         <Image
-          src="/images/logo/apsoniclogo.png"
+          src="/images/logo/apsoniclogo-green.png"
           alt="APSONIC Logo"
           width={163}
           height={24}
@@ -47,10 +47,10 @@ export const Logo: React.FC<LogoProps> = ({
         <span
           className={cn(
             currentSize.tagline,
-            "font-medium transition-colors text-zinc-500 hidden sm:block",
+            "font-medium transition-colors text-white/70 hidden sm:block text-center whitespace-nowrap",
           )}
         >
-          Good Quality, Good Life
+          Good quality good life
         </span>
       )}
     </Link>

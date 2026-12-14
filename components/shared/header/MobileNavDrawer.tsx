@@ -59,7 +59,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.25, ease: 'easeInOut' }}
-          className="md:hidden fixed inset-0 top-20 z-40 bg-[#058B4F] overflow-y-auto px-4 py-8 flex flex-col gap-6"
+          className="md:hidden fixed inset-0 top-20 z-40 bg-[#282828] overflow-y-auto px-4 py-8 flex flex-col gap-6"
         >
           <form onSubmit={onSearchSubmit} className="relative">
             <input
@@ -67,9 +67,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               placeholder={t('searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full py-2.5 pl-10 pr-4 bg-[#046e3e] border border-[#035932] text-white placeholder-[#E0E0E0] rounded-full text-sm outline-none focus:ring-2 focus:ring-[#FFD700]/30"
+              className="w-full py-2.5 pl-4 pr-10 bg-[#1E1E1E] border border-[#161616] text-white placeholder-[#E0E0E0] rounded-full text-sm outline-none focus:ring-2 focus:ring-[#00A651]/30"
             />
-            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-white/70" />
+            <Search className="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-white/70" />
           </form>
 
           <nav className="flex flex-col gap-4">
@@ -77,13 +77,13 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               const isActive = item.href !== null && pathname === item.href;
               if (item.hasDropdown) {
                 return (
-                  <div key={item.id} className="flex flex-col border-b border-[#046e3e]">
+                  <div key={item.id} className="flex flex-col border-b border-[#1E1E1E]">
                     <button
                       type="button"
                       onClick={() => setIsMobileProductsOpen(!isMobileProductsOpen)}
                       className={cn(
                         'flex items-center justify-between text-lg font-bold py-2 w-full text-left cursor-pointer transition-colors',
-                        isActive ? 'text-[#FFD700]' : 'text-[#E0E0E0] hover:text-[#FFD700]'
+                        isActive ? 'text-[#00A651]' : 'text-[#E0E0E0] hover:text-[#00A651]'
                       )}
                     >
                       <span>{item.label}</span>
@@ -102,7 +102,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                           <Link
                             href="/products"
                             onClick={onClose}
-                            className="text-sm text-white font-medium flex items-center justify-between py-1 hover:text-[#FFD700]"
+                            className="text-sm text-white font-medium flex items-center justify-between py-1 hover:text-[#00A651]"
                           >
                             <span>{t('allProducts')}</span>
                             <ChevronRight className="w-4 h-4 opacity-50" />
@@ -112,7 +112,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                               key={group.id}
                               href={`/products?category=${group.id}`}
                               onClick={onClose}
-                              className="text-sm text-[#E0E0E0] flex items-center justify-between py-1 hover:text-[#FFD700]"
+                              className="text-sm text-[#E0E0E0] flex items-center justify-between py-1 hover:text-[#00A651]"
                             >
                               <span>{groupLabel(group, locale)}</span>
                               <ChevronRight className="w-4 h-4 opacity-50" />
@@ -130,34 +130,34 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
           </nav>
 
           {/* Quick Access Services Links */}
-          <div className="flex flex-col gap-3 pt-2 border-t border-[#046e3e]">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#FFD700] opacity-90">
+          <div className="flex flex-col gap-3 pt-2 border-t border-[#1E1E1E]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#00A651] opacity-90">
               {t('services')}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href="/services/locations"
                 onClick={onClose}
-                className="flex items-center gap-2 p-2.5 rounded-xl bg-[#046e3e] border border-[#035932] text-xs text-white hover:border-[#FFD700]"
+                className="flex items-center gap-2 p-2.5 rounded-xl bg-[#1E1E1E] border border-[#161616] text-xs text-white hover:border-[#00A651]"
               >
-                <MapPin className="w-4 h-4 text-[#FFD700]" />
+                <MapPin className="w-4 h-4 text-[#00A651]" />
                 <span className="font-semibold line-clamp-1">{t('locations')}</span>
               </Link>
               <Link
                 href="/services/parts"
                 onClick={onClose}
-                className="flex items-center gap-2 p-2.5 rounded-xl bg-[#046e3e] border border-[#035932] text-xs text-white hover:border-[#FFD700]"
+                className="flex items-center gap-2 p-2.5 rounded-xl bg-[#1E1E1E] border border-[#161616] text-xs text-white hover:border-[#00A651]"
               >
-                <Wrench className="w-4 h-4 text-[#FFD700]" />
+                <Wrench className="w-4 h-4 text-[#00A651]" />
                 <span className="font-semibold line-clamp-1">{t('parts')}</span>
               </Link>
             </div>
           </div>
 
-          <div className="mt-auto pt-6 flex flex-col gap-4 border-t border-[#046e3e]">
+          <div className="mt-auto pt-6 flex flex-col gap-4 border-t border-[#1E1E1E]">
             <div className="flex items-center justify-between">
               <span className="text-xs text-[#E0E0E0] font-medium">Select Language:</span>
-              <div className="flex items-center gap-2 bg-[#046e3e] p-1 rounded-full border border-[#035932]">
+              <div className="flex items-center gap-2 bg-[#1E1E1E] p-1 rounded-full border border-[#161616]">
                 {LANGUAGE_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -165,7 +165,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                     className={cn(
                       'px-3 py-1 text-xs font-bold rounded-full transition-all',
                       locale === opt.value
-                        ? 'bg-[#FFD700] text-[#058B4F] shadow-sm'
+                        ? 'bg-[#00A651] text-[#282828] shadow-sm'
                         : 'text-[#E0E0E0] hover:text-white'
                     )}
                   >
@@ -178,7 +178,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             <Link
               href="/contact"
               onClick={onClose}
-              className="w-full py-3 bg-[#FFD700] text-[#058B4F] font-bold text-center rounded-xl shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[#00A651] text-[#282828] font-bold text-center rounded-xl shadow-md flex items-center justify-center gap-2"
             >
               <PhoneCall className="w-4 h-4" />
               <span>{t('contactUs')}</span>
@@ -193,15 +193,15 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 /** A top-level entry: a plain link, or an expandable group when it has items under it. */
 function MobileNavEntry({ item, isActive, onClose }: { item: SiteNavItem; isActive: boolean; onClose: () => void }) {
   const [open, setOpen] = useState(false);
-  const rowClass = cn('text-lg font-bold py-2 transition-colors', isActive ? 'text-[#FFD700]' : 'text-[#E0E0E0] hover:text-[#FFD700]');
+  const rowClass = cn('text-lg font-bold py-2 transition-colors', isActive ? 'text-[#00A651]' : 'text-[#E0E0E0] hover:text-[#00A651]');
 
   if (item.children.length === 0) {
     return item.href !== null ? (
-      <NavLink href={item.href} external={item.external} newTab={item.newTab} onClick={onClose} className={cn(rowClass, 'border-b border-[#046e3e]')}>{item.label}</NavLink>
+      <NavLink href={item.href} external={item.external} newTab={item.newTab} onClick={onClose} className={cn(rowClass, 'border-b border-[#1E1E1E]')}>{item.label}</NavLink>
     ) : null;
   }
   return (
-    <div className="flex flex-col border-b border-[#046e3e]">
+    <div className="flex flex-col border-b border-[#1E1E1E]">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={cn(rowClass, 'flex w-full cursor-pointer items-center justify-between text-left')}>
         <span>{item.label}</span>
         <ChevronDown className={cn('w-5 h-5 transition-transform duration-200 text-white/70', open && 'rotate-180')} aria-hidden />
@@ -209,19 +209,19 @@ function MobileNavEntry({ item, isActive, onClose }: { item: SiteNavItem; isActi
       {open && (
         <ul className="flex flex-col gap-1 pl-4 pb-4 pt-1">
           {item.href !== null && (
-            <li><NavLink href={item.href} external={item.external} newTab={item.newTab} onClick={onClose} className="block py-1.5 text-sm font-medium text-white hover:text-[#FFD700]">{item.label}</NavLink></li>
+            <li><NavLink href={item.href} external={item.external} newTab={item.newTab} onClick={onClose} className="block py-1.5 text-sm font-medium text-white hover:text-[#00A651]">{item.label}</NavLink></li>
           )}
           {item.children.map((child) => (
             <li key={child.id}>
               {child.href !== null ? (
-                <NavLink href={child.href} external={child.external} newTab={child.newTab} onClick={onClose} className="block py-1.5 text-sm text-[#E0E0E0] hover:text-[#FFD700]">{child.label}</NavLink>
+                <NavLink href={child.href} external={child.external} newTab={child.newTab} onClick={onClose} className="block py-1.5 text-sm text-[#E0E0E0] hover:text-[#00A651]">{child.label}</NavLink>
               ) : (
                 <span className="block pt-2 text-[11px] font-extrabold uppercase tracking-wider text-white/60">{child.label}</span>
               )}
               {child.children.length > 0 && (
                 <ul className="pl-4">
                   {child.children.map((grand) => grand.href !== null && (
-                    <li key={grand.id}><NavLink href={grand.href} external={grand.external} newTab={grand.newTab} onClick={onClose} className="block py-1 text-sm text-[#E0E0E0]/80 hover:text-[#FFD700]">{grand.label}</NavLink></li>
+                    <li key={grand.id}><NavLink href={grand.href} external={grand.external} newTab={grand.newTab} onClick={onClose} className="block py-1 text-sm text-[#E0E0E0]/80 hover:text-[#00A651]">{grand.label}</NavLink></li>
                   ))}
                 </ul>
               )}

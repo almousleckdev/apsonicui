@@ -87,12 +87,12 @@ export const Header: React.FC = () => {
         className={cn(
           'fixed top-0 left-0 right-0 z-50 transition-all duration-300 h-20 flex items-center border-b border-transparent',
           isScrolled || isMobileMenuOpen || !isTransparentPage
-            ? 'bg-[#058B4F]/95 backdrop-blur-md border-[#058B4F]/10 shadow-sm'
+            ? 'bg-[#282828]/95 backdrop-blur-md border-[#282828]/10 shadow-sm'
             : 'bg-transparent'
         )}
       >
         <div className="w-full max-w-[1360px] mx-auto px-4 md:px-8 flex items-center justify-between">
-          <Logo size="md" />
+          <Logo size="md" showTagline />
 
           {/* Desktop Navigation */}
           <NavMenu
@@ -113,13 +113,13 @@ export const Header: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={cn(
-                  'py-1.5 pl-9 pr-4 rounded-full text-xs transition-all duration-300 outline-none border focus:ring-2 focus:ring-brand-green/30 w-[160px] focus:w-[220px]',
+                  'py-1.5 pl-4 pr-9 rounded-full text-xs transition-all duration-300 outline-none border focus:ring-2 focus:ring-brand-green/30 w-[160px] focus:w-[220px]',
                   isTransparentPage && !isScrolled
                     ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:bg-white/25 focus:border-white/40'
-                    : 'bg-[#046e3e] border-[#035932] text-white placeholder-[#E0E0E0] focus:bg-[#035932]'
+                    : 'bg-[#1E1E1E] border-[#161616] text-white placeholder-[#E0E0E0] focus:bg-[#161616]'
                 )}
               />
-              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/60 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 pointer-events-none" />
             </form>
 
             <LanguageSelector
