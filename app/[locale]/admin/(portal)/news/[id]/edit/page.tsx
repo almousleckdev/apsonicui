@@ -28,7 +28,7 @@ export default function EditNewsPage({ params }: EditNewsPageProps) {
       setLoading(true);
       try {
         const [item, u] = await Promise.all([
-          newsService.getNewsById(id, 'en'),
+          newsService.getAdminNewsById(id),
           authService.getCurrentUser().catch(() => null),
         ]);
 

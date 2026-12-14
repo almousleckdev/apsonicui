@@ -20,6 +20,7 @@ export const newsService = {
         method: 'GET',
         requiresAuth: false,
         silent: true,
+        next: { revalidate: 60 },
       });
 
       if (res.data) {
@@ -66,6 +67,7 @@ export const newsService = {
         method: 'GET',
         requiresAuth: false,
         silent: true,
+        next: { revalidate: 120 },
       });
 
       if (res.data) {
@@ -73,6 +75,27 @@ export const newsService = {
       }
     } catch (error) {
       console.warn(`Backend API /news/${idOrSlug} call exception:`, error);
+    }
+
+    return null;
+  },
+
+  /**
+   * Fetch a single article for admin editing, regardless of published status.
+   */
+  async getAdminNewsById(id: string | number): Promise<NewsItem | null> {
+    try {
+      const res = await apiClient<BackendNewsItem>(`/admin/news/${id}`, {
+        method: 'GET',
+        requiresAuth: true,
+        silent: true,
+      });
+
+      if (res.data) {
+        return mapBackendNewsItem(res.data);
+      }
+    } catch (error) {
+      console.warn(`Backend API /admin/news/${id} call exception:`, error);
     }
 
     return null;

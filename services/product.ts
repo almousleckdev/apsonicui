@@ -2,6 +2,26 @@ import { unwrapList } from '@/lib/api/unwrap-list';
 import type { PageResponse } from '@/lib/types/api';
 import { apiClient } from './api-client';
 
+/**
+ * Busts the public site's cached product fetches right after an admin save, so a visitor
+ * doesn't keep seeing the pre-edit (or still-default) content for the rest of the fetch's
+ * revalidate window. Best-effort: a failure here must never fail the save itself.
+ */
+async function revalidateProductTags(tags: string[]): Promise<void> {
+  try {
+    await fetch('/api/revalidate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-revalidate-secret': process.env.NEXT_PUBLIC_REVALIDATE_SECRET || 'dev-revalidate-secret',
+      },
+      body: JSON.stringify({ tags }),
+    });
+  } catch {
+    // Best-effort — the page still updates on its own once the normal revalidate window elapses.
+  }
+}
+
 export interface ProductListItem {
   id: number;
   slug: string;
@@ -130,6 +150,7 @@ export const productService = {
         method: 'GET',
         requiresAuth: false,
         silent: true,
+        next: { revalidate: 120, tags: ['products'] },
       });
       return unwrapList(res.data);
     } catch {
@@ -143,6 +164,7 @@ export const productService = {
         method: 'GET',
         requiresAuth: false,
         silent: true,
+        next: { revalidate: 120, tags: ['products'] },
       });
       return res.data || [];
     } catch {
@@ -156,6 +178,7 @@ export const productService = {
         method: 'GET',
         requiresAuth: false,
         silent: true,
+        next: { revalidate: 300 },
       });
       return res.data || [];
     } catch {
@@ -168,6 +191,32 @@ export const productService = {
       const res = await apiClient<ProductDetailItem>(`/products/${idOrSlug}?locale=${locale}`, {
         method: 'GET',
         requiresAuth: false,
+        silent: true,
+        next: { revalidate: 120, tags: ['products', `product-${idOrSlug}`] },
+      });
+      return res.data || null;
+    } catch {
+      return null;
+    }
+  },
+
+  async incrementViews(id: string): Promise<void> {
+    try {
+      await apiClient<void>(`/products/${id}/views`, {
+        method: 'POST',
+        requiresAuth: false,
+        silent: true,
+      });
+    } catch {
+      // View counting is best-effort; a failure here must never affect the page itself.
+    }
+  },
+
+  async getAdminProductDetail(id: string): Promise<ProductDetailItem | null> {
+    try {
+      const res = await apiClient<ProductDetailItem>(`/admin/products/${id}`, {
+        method: 'GET',
+        requiresAuth: true,
         silent: true,
       });
       return res.data || null;
@@ -195,6 +244,7 @@ export const productService = {
       body: JSON.stringify(payload),
       requiresAuth: true,
     });
+    await revalidateProductTags(['products', `product-${res.data.slug}`]);
     return res.data;
   },
 
@@ -204,11 +254,13 @@ export const productService = {
       body: JSON.stringify(payload),
       requiresAuth: true,
     });
+    await revalidateProductTags(['products', `product-${id}`, `product-${res.data.slug}`]);
     return res.data;
   },
 
   async deleteProduct(id: number | string): Promise<void> {
     await apiClient<void>(`/admin/products/${id}`, { method: 'DELETE', requiresAuth: true });
+    await revalidateProductTags(['products', `product-${id}`]);
   },
 
   async toggleActive(id: number | string, active?: boolean): Promise<ProductDetailItem> {
@@ -217,6 +269,7 @@ export const productService = {
       method: 'PATCH',
       requiresAuth: true,
     });
+    await revalidateProductTags(['products', `product-${id}`, `product-${res.data.slug}`]);
     return res.data;
   },
 
@@ -226,6 +279,7 @@ export const productService = {
       method: 'PATCH',
       requiresAuth: true,
     });
+    await revalidateProductTags(['products', `product-${id}`, `product-${res.data.slug}`]);
     return res.data;
   },
 };

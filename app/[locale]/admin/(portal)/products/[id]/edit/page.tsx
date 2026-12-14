@@ -35,7 +35,7 @@ export default function AdminEditProductPage() {
   useEffect(() => {
     Promise.all([
       categoryService.getAdminCategories(),
-      productService.getProductDetail(id),
+      productService.getAdminProductDetail(id),
     ]).then(([cats, detail]) => {
       setCategories(cats);
       if (detail) {
