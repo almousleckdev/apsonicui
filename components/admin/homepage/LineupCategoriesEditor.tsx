@@ -1,6 +1,5 @@
 'use client';
 
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import React, { useState } from 'react';
@@ -62,7 +61,6 @@ export const LineupCategoriesEditor: React.FC<LineupCategoriesEditorProps> = ({ 
             <CompactMediaField value={c.image} onChange={(url) => updateCategory(c.id, 'image', url)} />
             <div>
               <input className={`${INPUT} font-bold`} value={c[field] || ''} onChange={(e) => updateCategory(c.id, field, e.target.value)} placeholder={t(`home.lineup.name.${lang}`)} aria-label={t(`home.lineup.name.${lang}`)} />
-              <CopyFromLanguage current={lang} values={{ en: c.name, fr: c.nameFr, zh: c.nameZh }} onCopy={(text) => updateCategory(c.id, field, text)} />
             </div>
             <input className={INPUT} value={c.href || ''} onChange={(e) => updateCategory(c.id, 'href', e.target.value)} placeholder={t('home.models.link')} aria-label={t('home.models.link')} />
             <button type="button" aria-label={t('home.lineup.remove')} onClick={() => onChange(categories.filter((x) => x.id !== c.id))} className="justify-self-end p-2 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer">

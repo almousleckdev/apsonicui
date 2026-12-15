@@ -3,7 +3,6 @@ import { CreateCategoryPayload } from '@/services/category';
 import { groupLabel, type ProductMenuGroup } from '@/lib/product-menu/groups';
 import { CompactMediaField } from '@/components/admin/shared/CompactMediaField';
 import { LanguageTabs, type AdminLang } from '@/components/admin/shared/LanguageTabs';
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 
@@ -101,8 +100,6 @@ export const CategoryFormModalContent: React.FC<CategoryFormModalContentProps> =
           placeholder={t(`categories.form.namePlaceholder.${lang}`)}
           className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
         />
-        <CopyFromLanguage current={lang} values={{ en: formData.nameEn, fr: formData.nameFr, zh: formData.nameZh }}
-          onCopy={(text) => setFormData((prev) => ({ ...prev, [nameKey]: text }))} />
         {lang !== 'en' ? (
           <p className="mt-1 text-2xs text-zinc-400"><T id="categories.groupForm.hintOther" /></p>
         ) : !formData.nameEn.trim() ? (

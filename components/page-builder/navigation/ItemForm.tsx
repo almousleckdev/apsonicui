@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils';
 import { LOCALES, LOCALE_LABELS, type Locale } from '@/lib/page-builder/types';
 import { BUILT_IN_ROUTES, type ItemKind, type MenuItem, type PageOption } from '@/lib/navigation/types';
 import { INPUT_CLASS } from '../editor/fields/FieldControl';
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import type { AdminKey } from '@/lib/i18n/admin/catalog';
@@ -131,7 +130,6 @@ export function ItemForm({ item, pages, usedPageIds, usedRoutes, issues, onChang
             <input id={`${id}-${locale}`} type="text" value={item.labels[locale] ?? ''} maxLength={60}
               placeholder={locale === 'en' ? t('navigation.form.labelPlaceholder') : item.labels.en}
               onChange={(e) => setLabel(locale, e.target.value)} className={INPUT_CLASS} />
-            <CopyFromLanguage current={locale} values={item.labels} onCopy={(text) => setLabel(locale, text)} />
           </div>
         ))}
       </fieldset>

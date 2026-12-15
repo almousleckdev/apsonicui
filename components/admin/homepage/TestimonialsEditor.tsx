@@ -1,6 +1,5 @@
 'use client';
 
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import React, { useState } from 'react';
@@ -209,7 +208,6 @@ export const TestimonialsEditor: React.FC<TestimonialsEditorProps> = ({
                       aria-invalid={!!itemErrors?.[roleKey]}
                       className={`${fieldClass} ${itemErrors?.[roleKey] ? 'border-red-400' : 'border-zinc-200'}`}
                     />
-                    <CopyFromLanguage current={lang} values={{ en: item.roleEn, fr: item.roleFr, zh: item.roleZh }} onCopy={(text) => update(item.id, { [roleKey]: text })} />
                     {itemErrors?.[roleKey] && <p className="mt-1 text-2xs font-medium text-red-600"><T id={itemErrors[roleKey]!.key} values={itemErrors[roleKey]!.values} /></p>}
                   </div>
 
@@ -229,7 +227,6 @@ export const TestimonialsEditor: React.FC<TestimonialsEditorProps> = ({
                       aria-invalid={!!itemErrors?.[quoteKey]}
                       className={`${fieldClass} resize-y leading-relaxed ${itemErrors?.[quoteKey] ? 'border-red-400' : 'border-zinc-200'}`}
                     />
-                    <CopyFromLanguage current={lang} values={{ en: item.quoteEn, fr: item.quoteFr, zh: item.quoteZh }} onCopy={(text) => update(item.id, { [quoteKey]: text })} />
                     {itemErrors?.[quoteKey] && <p className="mt-1 text-2xs font-medium text-red-600"><T id={itemErrors[quoteKey]!.key} values={itemErrors[quoteKey]!.values} /></p>}
                     {usingEnglishFallback && (
                       <p className="mt-1 text-2xs font-medium text-amber-700"><T id="home.testimonials.noTranslation" values={{ language: langLabel }} /></p>

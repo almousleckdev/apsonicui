@@ -1,6 +1,5 @@
 'use client';
 
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import React, { useState } from 'react';
@@ -64,12 +63,10 @@ export const VideoListEditor: React.FC<VideoListEditorProps> = ({ videos, onChan
                   <label className="text-2xs font-bold text-zinc-600">
                     <T id={LABEL_BY_LANG.title[lang]} />
                     <input type="text" value={(video[titleKey] as string | undefined) || ''} onChange={(e) => updateVideo(video.id, titleKey, e.target.value)} className={INPUT} />
-                    <CopyFromLanguage current={lang} values={{ en: video.titleEn, fr: video.titleFr, zh: video.titleZh }} onCopy={(text) => updateVideo(video.id, titleKey, text)} />
                   </label>
                   <label className="text-2xs font-bold text-zinc-600">
                     <T id={LABEL_BY_LANG.description[lang]} />
                     <input type="text" value={(video[descriptionKey] as string | undefined) || ''} onChange={(e) => updateVideo(video.id, descriptionKey, e.target.value)} className={INPUT} />
-                    <CopyFromLanguage current={lang} values={{ en: video.descriptionEn, fr: video.descriptionFr, zh: video.descriptionZh }} onCopy={(text) => updateVideo(video.id, descriptionKey, text)} />
                   </label>
                   <label className="text-2xs font-bold text-zinc-600">
                     <T id="servicePage.videos.youtubeId" />

@@ -212,8 +212,6 @@ export const editor = {
       },
     },
   translate: {
-    copyFrom: ['Copy from {language}', '从{language}复制'],
-    copyHint: ['Copies the {language} text here so you can translate it', '把{language}文字复制到此处，方便翻译'],
     fillEmpty: ['Fill empty fields from {language}', '用{language}填充所有空白项'],
     fillEmptyHint: ['Copies {language} text into this section’s empty fields in {target}. Nothing already written is replaced.', '把{language}文字复制到此区块在{target}中的空白项。已填写的内容不会被替换。'],
     filled: ['{count, plural, one {# field} other {# fields}} copied from {language}. Now translate them.', '已从{language}复制 {count} 个字段，请开始翻译。'],

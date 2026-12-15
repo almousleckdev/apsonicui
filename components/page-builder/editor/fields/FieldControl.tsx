@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useId } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { CompactMediaField } from '@/components/admin/shared/CompactMediaField';
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T, TServer } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import { NewsRichTextEditor } from '@/components/admin/news/NewsRichTextEditor';
@@ -45,8 +44,6 @@ interface Props {
 export function FieldControl({ field, value, path, ctx }: Props) {
   const id = useId();
   const { t, tServer } = useAdminText();
-  // Bumped when text is copied in, so the rich text editor (which only reads its content once) starts again from it.
-  const [copies, setCopies] = useState(0);
   const localePath = field.localized ? [...path, ctx.locale] : path;
   const current = field.localized
     ? ((value as Record<string, string> | undefined)?.[ctx.locale] ?? '')
@@ -89,7 +86,7 @@ export function FieldControl({ field, value, path, ctx }: Props) {
     case 'RICHTEXT':
       control = (
         <div className="min-h-[140px] rounded-lg border border-zinc-200 bg-white p-2 text-sm focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20">
-          <NewsRichTextEditor key={`${ctx.sectionIndex}-${path.join('.')}-${ctx.locale}-${copies}`} contentHtml={(current as string) ?? ''}
+          <NewsRichTextEditor key={`${ctx.sectionIndex}-${path.join('.')}-${ctx.locale}`} contentHtml={(current as string) ?? ''}
             onChange={(html) => set(html)} placeholder={t(english ? 'editor.field.richFallback' : 'editor.field.richPlaceholder')} />
         </div>
       );
@@ -174,10 +171,6 @@ export function FieldControl({ field, value, path, ctx }: Props) {
     <div>
       {field.kind === 'MEDIA' || field.kind === 'ENUM' ? <p className="mb-1 text-xs font-bold text-zinc-700"><TServer text={field.label} />{field.required && <span className="ml-0.5 text-red-500">*</span>}</p> : label}
       {control}
-      {field.localized && (field.kind === 'TEXT' || field.kind === 'TEXTAREA' || field.kind === 'RICHTEXT') && (
-        <CopyFromLanguage current={ctx.locale} values={(value as Record<string, string> | undefined) ?? {}}
-          onCopy={(text) => { set(text); setCopies((n) => n + 1); }} />
-      )}
       {field.help && !error && <p className="mt-1 text-2xs text-zinc-400"><TServer text={field.help} /></p>}
       {error && <p role="alert" className="mt-1 text-2xs font-semibold text-red-600">{error}</p>}
     </div>

@@ -4,7 +4,6 @@ import React, { useMemo, useState } from 'react';
 import { Save } from 'lucide-react';
 import { NewsRichTextEditor } from '@/components/admin/news/NewsRichTextEditor';
 import { AdminBackNav } from '@/components/admin/AdminBackNav';
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { LanguageTabs, type AdminLang } from '@/components/admin/shared/LanguageTabs';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
@@ -59,8 +58,6 @@ export const NewsStoryForm: React.FC<NewsStoryFormProps> = ({ initialData, curre
   const [titles, setTitles] = useState<Texts>(() => texts(initialData?.titleEn ?? initialData?.title, initialData?.titleFr, initialData?.titleZh));
   const [summaries, setSummaries] = useState<Texts>(() => texts(initialData?.summaryEn ?? initialData?.excerpt, initialData?.summaryFr, initialData?.summaryZh));
   const [bodies, setBodies] = useState<Texts>(() => texts(initialData?.contentHtmlEn ?? initialData?.contentHtml, initialData?.contentHtmlFr, initialData?.contentHtmlZh));
-  // Bumped when a body is copied in, so the editor (which reads its content once) starts again from it.
-  const [bodyCopies, setBodyCopies] = useState(0);
   const [category, setCategory] = useState(initialData?.category || 'Corporate');
   const [coverImageUrl, setCoverImageUrl] = useState(initialData?.thumbnail || '');
   const [published, setPublished] = useState(initialData?.published !== undefined ? initialData.published : true);
@@ -165,8 +162,6 @@ export const NewsStoryForm: React.FC<NewsStoryFormProps> = ({ initialData, curre
           setTitle={(v) => setTitles((all) => withText(all, lang, v))}
           summary={summaries[lang]}
           setSummary={(v) => setSummaries((all) => withText(all, lang, v))}
-          titles={titles}
-          summaries={summaries}
         />
 
         <CoverPhotoUploader
@@ -180,13 +175,11 @@ export const NewsStoryForm: React.FC<NewsStoryFormProps> = ({ initialData, curre
         <div className="pt-4 border-t border-zinc-100">
           <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2"><T id="news.form.body" /> · {language}</label>
           <NewsRichTextEditor
-            key={`${lang}-${bodyCopies}`}
+            key={lang}
             contentHtml={bodies[lang]}
             onChange={(html) => setBodies((all) => withText(all, lang, html))}
             placeholder={t('news.form.bodyPlaceholder')}
           />
-          <CopyFromLanguage current={lang} values={bodies}
-            onCopy={(html) => { setBodies((all) => withText(all, lang, html)); setBodyCopies((n) => n + 1); }} />
           {lang !== 'en' && isBlankText(bodies[lang]) && (
             <p className="mt-2 text-2xs font-medium text-zinc-400">{t('news.form.bodyFallback', { language })}</p>
           )}

@@ -1,6 +1,5 @@
 'use client';
 
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import React, { useState } from 'react';
@@ -74,12 +73,10 @@ export const FaqEditor: React.FC<FaqEditorProps> = ({ faqs, onChange }) => {
                 <label className="block text-2xs font-bold text-zinc-600">
                   <T id={LABEL_BY_LANG.question[lang]} />
                   <input type="text" value={(faq[questionKey] as string | undefined) || ''} onChange={(e) => updateFaq(faq.id, questionKey, e.target.value)} className={INPUT} />
-                  <CopyFromLanguage current={lang} values={{ en: faq.questionEn, fr: faq.questionFr, zh: faq.questionZh }} onCopy={(text) => updateFaq(faq.id, questionKey, text)} />
                 </label>
                 <label className="block text-2xs font-bold text-zinc-600">
                   <T id={LABEL_BY_LANG.answer[lang]} />
                   <textarea value={(faq[answerKey] as string | undefined) || ''} onChange={(e) => updateFaq(faq.id, answerKey, e.target.value)} className={INPUT} rows={3} />
-                  <CopyFromLanguage current={lang} values={{ en: faq.answerEn, fr: faq.answerFr, zh: faq.answerZh }} onCopy={(text) => updateFaq(faq.id, answerKey, text)} />
                 </label>
               </div>
             </li>

@@ -1,6 +1,5 @@
 'use client';
 
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import React, { useState } from 'react';
@@ -47,11 +46,6 @@ export const HeroSectionEditor: React.FC<HeroSectionEditorProps> = ({ hero, onCh
                 value={(hero[key] as string | undefined) || ''}
                 onChange={(e) => onChange({ ...hero, [key]: e.target.value })}
                 className={INPUT}
-              />
-              <CopyFromLanguage
-                current={lang}
-                values={{ en: hero[`${f.key}En` as keyof ServiceHeroConfig] as string | undefined, fr: hero[`${f.key}Fr` as keyof ServiceHeroConfig] as string | undefined, zh: hero[`${f.key}Zh` as keyof ServiceHeroConfig] as string | undefined }}
-                onCopy={(text) => onChange({ ...hero, [key]: text })}
               />
             </label>
           );

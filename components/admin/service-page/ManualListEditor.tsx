@@ -1,6 +1,5 @@
 'use client';
 
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import React, { useState } from 'react';
@@ -64,12 +63,10 @@ export const ManualListEditor: React.FC<ManualListEditorProps> = ({ manuals, onC
                   <label className="text-2xs font-bold text-zinc-600">
                     <T id={LABEL_BY_LANG.title[lang]} />
                     <input type="text" value={(manual[titleKey] as string | undefined) || ''} onChange={(e) => updateManual(manual.id, titleKey, e.target.value)} className={INPUT} />
-                    <CopyFromLanguage current={lang} values={{ en: manual.titleEn, fr: manual.titleFr, zh: manual.titleZh }} onCopy={(text) => updateManual(manual.id, titleKey, text)} />
                   </label>
                   <label className="text-2xs font-bold text-zinc-600">
                     <T id={LABEL_BY_LANG.description[lang]} />
                     <input type="text" value={(manual[descriptionKey] as string | undefined) || ''} onChange={(e) => updateManual(manual.id, descriptionKey, e.target.value)} className={INPUT} />
-                    <CopyFromLanguage current={lang} values={{ en: manual.descriptionEn, fr: manual.descriptionFr, zh: manual.descriptionZh }} onCopy={(text) => updateManual(manual.id, descriptionKey, text)} />
                   </label>
                   <label className="text-2xs font-bold text-zinc-600">
                     <T id="servicePage.manuals.size" />
