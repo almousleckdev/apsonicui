@@ -1,8 +1,32 @@
 import { contentFor, resolveManual, resolveVideo } from '@/lib/service-page/category-content';
 import type { ServiceCategoryContentMap } from '@/lib/types/service-page';
-import type { CategoryData } from '@/lib/data/service-detail-data';
 import type { CategoryItem } from '@/services/category';
 import type { ProductListItem } from '@/services/product';
+
+export interface ManualItem {
+  id: string;
+  title: string;
+  description: string;
+  pdfUrl: string;
+  imageUrl: string;
+  size: string;
+  updated: string;
+}
+
+export interface VideoItem {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  youtubeId: string;
+}
+
+export interface CategoryData {
+  title: string;
+  manuals: ManualItem[];
+  videos: VideoItem[];
+  images: string[];
+}
 
 type TitleLocale = 'en' | 'fr' | 'zh';
 

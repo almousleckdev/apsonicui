@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import type { CategoryData } from '@/lib/data/service-detail-data';
+import type { CategoryData } from '@/lib/service/build-category-data';
 import { cn } from '@/lib/utils';
 
 interface ServiceCategoryTabsProps {

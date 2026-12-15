@@ -9,7 +9,7 @@ import { Link } from '@/lib/i18n/navigation';
 import { VideoPlayer } from '@/components/ui/video-player';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
-import type { CategoryData } from '@/lib/data/service-detail-data';
+import type { CategoryData } from '@/lib/service/build-category-data';
 import { ServiceCategoryTabs } from './ServiceCategoryTabs';
 
 interface ServiceDetailPageProps {
