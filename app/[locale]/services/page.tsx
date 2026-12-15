@@ -5,7 +5,9 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { servicePageService } from "@/services/service-page-service";
 import { serviceLocationService } from "@/services/service-location-service";
+import { categoryService } from "@/services/category";
 import { resolveFaq } from "@/lib/service-page/faq";
+import { resolveFeatureCards } from "@/lib/service-page/feature-cards";
 import { PageHero } from "@/components/shared/page-hero";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { Phone, Mail, MapPin, ExternalLink, HelpCircle, ArrowRight } from "lucide-react";
@@ -45,9 +47,10 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
   const { locale } = await params;
 
   const t = await getTranslations("services");
-  const [config, locations] = await Promise.all([
+  const [config, locations, categories] = await Promise.all([
     servicePageService.getServicePageConfig(),
     serviceLocationService.getServiceLocations(),
+    categoryService.getPublicCategories(),
   ]);
 
   const hero = {
@@ -56,14 +59,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
     highlight: pick({ en: config.hero.highlightEn, fr: config.hero.highlightFr, zh: config.hero.highlightZh }, locale),
   };
 
-  const cards = config.featureCards.map((card) => ({
-    id: card.id,
-    title: pick({ en: card.titleEn, fr: card.titleFr, zh: card.titleZh }, locale),
-    description: pick({ en: card.descriptionEn, fr: card.descriptionFr, zh: card.descriptionZh }, locale),
-    ctaText: pick({ en: card.ctaTextEn, fr: card.ctaTextFr, zh: card.ctaTextZh }, locale),
-    image: card.image,
-    href: card.href,
-  }));
+  const cards = resolveFeatureCards(config.featureCards, categories, locale);
 
   const offices = locations.filter((l) => l.active);
 

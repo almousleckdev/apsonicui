@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addCard, createEmptyCard, duplicateCategoryIds, moveCard, removeCard } from '@/lib/service-page/feature-cards';
+import { addCard, createEmptyCard, duplicateCategoryIds, moveCard, removeCard, resolveFeatureCards } from '@/lib/service-page/feature-cards';
+import type { CategoryItem } from '@/services/category';
 
 describe('createEmptyCard', () => {
   it('seeds the given category id with empty copy fields', () => {
@@ -28,5 +29,24 @@ describe('duplicateCategoryIds', () => {
     const cards = [createEmptyCard(1), createEmptyCard(2), createEmptyCard(1)];
     expect(duplicateCategoryIds(cards)).toEqual(new Set([1]));
     expect(duplicateCategoryIds([createEmptyCard(1), createEmptyCard(2)])).toEqual(new Set());
+  });
+});
+
+describe('resolveFeatureCards', () => {
+  const categories: CategoryItem[] = [
+    { id: 7, slug: 'underbone', nameEn: 'Underbone', nameZh: '弯梁车', imageUrl: '/u.png', parentType: 'two-wheeler', brand: 'apsonic', displayOrder: 0, active: true },
+    { id: 9, slug: 'retired', nameEn: 'Retired', parentType: 'two-wheeler', brand: 'apsonic', displayOrder: 1, active: false },
+  ];
+
+  it('resolves title/image/href from the matching category, in the visitor locale', () => {
+    const card = { id: 'c1', categoryId: 7, descriptionEn: 'd', ctaTextEn: 'View' };
+    const [resolved] = resolveFeatureCards([card], categories, 'zh');
+    expect(resolved).toEqual({ id: 'c1', title: '弯梁车', description: 'd', ctaText: 'View', image: '/u.png', href: '/services/underbone' });
+  });
+
+  it('drops a card whose category is missing or inactive', () => {
+    const missing = { id: 'c2', categoryId: 999, descriptionEn: 'd', ctaTextEn: 'View' };
+    const inactive = { id: 'c3', categoryId: 9, descriptionEn: 'd', ctaTextEn: 'View' };
+    expect(resolveFeatureCards([missing, inactive], categories, 'en')).toEqual([]);
   });
 });
