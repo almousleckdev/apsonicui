@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCard, createEmptyCard, duplicateCategoryIds, moveCard, removeCard, resolveFeatureCards } from '@/lib/service-page/feature-cards';
+import { addCard, createEmptyCard, duplicateCategoryIds, isServiceCategory, moveCard, removeCard, resolveFeatureCards } from '@/lib/service-page/feature-cards';
 import type { CategoryItem } from '@/services/category';
 
 describe('createEmptyCard', () => {
@@ -48,5 +48,15 @@ describe('resolveFeatureCards', () => {
     const missing = { id: 'c2', categoryId: 999, descriptionEn: 'd', ctaTextEn: 'View' };
     const inactive = { id: 'c3', categoryId: 9, descriptionEn: 'd', ctaTextEn: 'View' };
     expect(resolveFeatureCards([missing, inactive], categories, 'en')).toEqual([]);
+  });
+});
+
+describe('isServiceCategory', () => {
+  it('accepts an active two-wheeler or three-wheeler category, rejects everything else', () => {
+    expect(isServiceCategory({ active: true, parentType: 'two-wheeler' })).toBe(true);
+    expect(isServiceCategory({ active: true, parentType: 'three-wheeler' })).toBe(true);
+    expect(isServiceCategory({ active: false, parentType: 'two-wheeler' })).toBe(false);
+    expect(isServiceCategory({ active: true, parentType: 'atv' })).toBe(false);
+    expect(isServiceCategory({ active: true, parentType: undefined })).toBe(false);
   });
 });

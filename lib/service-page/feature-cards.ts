@@ -38,6 +38,13 @@ export function duplicateCategoryIds(cards: ServiceFeatureCard[]): Set<number> {
   return duplicates;
 }
 
+const SERVICE_PARENT_TYPES = new Set(['two-wheeler', 'three-wheeler']);
+
+/** The Services section only covers two-wheeler and three-wheeler categories, matching the picker's scope. */
+export function isServiceCategory(category: Pick<CategoryItem, 'active' | 'parentType'>): boolean {
+  return category.active && SERVICE_PARENT_TYPES.has(category.parentType ?? '');
+}
+
 type FeatureCardLocale = 'en' | 'fr' | 'zh';
 
 /** Text for the visitor's language, falling back to English when blank or missing. */
