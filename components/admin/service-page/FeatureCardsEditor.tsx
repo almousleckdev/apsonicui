@@ -9,6 +9,7 @@ import { LanguageTabs, suffixOf, type AdminLang } from '@/components/admin/share
 import { addCard, createEmptyCard, duplicateCategoryIds, moveCard, removeCard } from '@/lib/service-page/feature-cards';
 import { ServiceFeatureCard } from '@/lib/types/service-page';
 import { categoryService, type CategoryItem } from '@/services/category';
+import { DEFAULT_PRODUCT_MENU_GROUPS, groupLabel } from '@/lib/product-menu/groups';
 import type { AdminKey } from '@/lib/i18n/admin/catalog';
 
 interface FeatureCardsEditorProps {
@@ -38,13 +39,16 @@ export const FeatureCardsEditor: React.FC<FeatureCardsEditorProps> = ({ cards, o
   const { t } = useAdminText();
   const [lang, setLang] = useState<AdminLang>('en');
   const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const suffix = suffixOf(lang);
 
   useEffect(() => {
     categoryService
       .getAdminCategories()
       .then((all) => setCategories(all.filter((c) => SERVICE_PARENT_TYPES.has(c.parentType ?? ''))))
-      .catch(() => setCategories([]));
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
   }, []);
 
   const byId = new Map(categories.map((c) => [c.id, c]));
@@ -55,8 +59,9 @@ export const FeatureCardsEditor: React.FC<FeatureCardsEditorProps> = ({ cards, o
 
   const firstUnusedCategoryId = () => {
     const used = new Set(cards.map((c) => c.categoryId));
-    const unused = categories.find((c) => !used.has(c.id));
-    return (unused ?? categories[0])?.id ?? 0;
+    const active = categories.filter((c) => c.active);
+    const unused = active.find((c) => !used.has(c.id));
+    return (unused ?? active[0])?.id ?? 0;
   };
 
   return (
@@ -71,10 +76,16 @@ export const FeatureCardsEditor: React.FC<FeatureCardsEditorProps> = ({ cards, o
           <Plus className="w-3.5 h-3.5" /> <T id="servicePage.cards.add" />
         </button>
       </div>
+      {loadFailed && (
+        <p className="mb-3 flex items-center gap-1.5 text-2xs font-bold text-red-700 bg-red-50 border border-red-200/60 rounded-lg px-3 py-2">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+          <T id="servicePage.cards.categoriesLoadFailed" />
+        </p>
+      )}
       <ul className="space-y-4">
         {cards.map((card, index) => {
           const category = byId.get(card.categoryId);
-          const categoryInvalid = !category || !category.active;
+          const categoryInvalid = !loading && (!category || !category.active);
           const categoryDuplicate = duplicates.has(card.categoryId);
           return (
             <li key={card.id} className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-4">
@@ -108,9 +119,14 @@ export const FeatureCardsEditor: React.FC<FeatureCardsEditorProps> = ({ cards, o
                       const group = categories.filter((c) => c.parentType === parentType);
                       if (group.length === 0) return null;
                       return (
-                        <optgroup key={parentType} label={parentType}>
+                        <optgroup
+                          key={parentType}
+                          label={groupLabel(DEFAULT_PRODUCT_MENU_GROUPS.find((g) => g.id === parentType) ?? { id: parentType, labelEn: parentType, labelFr: parentType, labelZh: parentType, image: '' }, lang)}
+                        >
                           {group.map((c) => (
-                            <option key={c.id} value={c.id}>{categoryNameFor(c, lang)}</option>
+                            <option key={c.id} value={c.id} disabled={!c.active && c.id !== card.categoryId}>
+                              {categoryNameFor(c, lang)}{!c.active ? ' (inactive)' : ''}
+                            </option>
                           ))}
                         </optgroup>
                       );

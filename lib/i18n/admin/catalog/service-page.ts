@@ -35,6 +35,7 @@ export const servicePage = {
       category: ['Category', '分类'],
       categoryMissing: ['This card\'s category no longer exists or is inactive. Reassign or remove this card.', '该卡片关联的分类已不存在或已停用，请重新选择或移除该卡片。'],
       categoryDuplicate: ['Another card already uses this category.', '另一张卡片已使用此分类。'],
+      categoriesLoadFailed: ["Couldn't load categories. Reload the page to fix the category picker.", '分类加载失败，请刷新页面后再选择分类。'],
       descriptionEn: ['Description (English)', '描述（英文）'],
       descriptionFr: ['Description (French)', '描述（法文）'],
       descriptionZh: ['Description (Chinese)', '描述（中文）'],
