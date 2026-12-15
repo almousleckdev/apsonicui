@@ -1,9 +1,11 @@
 'use client';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
+import { ActionModal } from '@/components/admin/ActionModal';
+import { AdminFormToolbar } from '@/components/admin/shared/AdminFormToolbar';
 
-import React, { useState, useEffect } from 'react';
-import { ArrowDown, ArrowUp, Plus, Save, Trash2, CheckCircle2 } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
 import { serviceLocationService } from '@/services/service-location-service';
 import { addLocation, createEmptyLocation, moveLocation, removeLocation, resolvedShowOnHomepage } from '@/lib/service-location/location';
@@ -23,14 +25,18 @@ export default function AdminLocationsPage() {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const savedSnapshot = useRef(JSON.stringify([] as ServiceLocation[]));
   const { toast } = useToast();
   const { t } = useAdminText();
+
+  const isDirty = JSON.stringify(locations) !== savedSnapshot.current;
 
   const fetchLocations = async () => {
     setLoading(true);
     try {
       const list = await serviceLocationService.getServiceLocationsStrict();
       setLocations(list);
+      savedSnapshot.current = JSON.stringify(list);
       setLoadError(false);
     } catch (error) {
       console.error('Failed to load locations', error);
@@ -52,10 +58,24 @@ export default function AdminLocationsPage() {
     if (loadError) return;
     try {
       await serviceLocationService.saveServiceLocations(locations);
+      savedSnapshot.current = JSON.stringify(locations);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('serviceLocations.saveFailed'));
+    }
+  };
+
+  const [showResetModal, setShowResetModal] = useState(false);
+
+  const confirmReset = async () => {
+    try {
+      const def = await serviceLocationService.resetToDefault();
+      setLocations(def);
+      savedSnapshot.current = JSON.stringify(def);
+      setShowResetModal(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('serviceLocations.resetFailed'));
     }
   };
 
@@ -65,49 +85,42 @@ export default function AdminLocationsPage() {
 
   return (
     <form onSubmit={handleSave} className="space-y-3 font-sans max-w-5xl mx-auto pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-zinc-100 shadow-sm">
-        <div>
-          <h1 className="text-base font-extrabold text-zinc-900 tracking-tight"><T id="serviceLocations.title" layout="stack" /></h1>
-          <p className="text-2xs text-zinc-500 font-medium"><T id="serviceLocations.subtitle" /></p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {loadError && (
-            <button
-              type="button"
-              onClick={fetchLocations}
-              className="inline-flex items-center gap-2 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
-            >
-              <T id="serviceLocations.retry" />
-            </button>
-          )}
-          {saved && (
-            <span className="flex items-center gap-1.5 text-emerald-600 text-xs font-bold bg-emerald-50 px-3.5 py-2.5 rounded-xl border border-emerald-200/60 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 text-brand-green" /> <T id="serviceLocations.saved" />
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => setLocations((current) => addLocation(current, createEmptyLocation()))}
-            className="inline-flex items-center gap-2 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" /> <T id="serviceLocations.add" />
-          </button>
-          <button
-            type="submit"
-            disabled={loadError}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-green text-white font-bold text-2xs uppercase tracking-wider rounded-lg hover:bg-green-700 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <Save className="w-3.5 h-3.5" /> <T id="serviceLocations.save" />
-          </button>
-        </div>
-      </div>
+      <AdminFormToolbar
+        titleId="serviceLocations.title"
+        subtitleId="serviceLocations.subtitle"
+        isDirty={isDirty}
+        justSaved={saved}
+        loadError={loadError}
+        onRetry={fetchLocations}
+        onReset={() => setShowResetModal(true)}
+        viewHref="/services"
+        disabledSaveTitle={t('serviceLocations.loadFailed')}
+      >
+        <button
+          type="button"
+          onClick={() => setLocations((current) => addLocation(current, createEmptyLocation()))}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" /> <T id="serviceLocations.add" />
+        </button>
+      </AdminFormToolbar>
 
       {loadError && (
         <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200/60 rounded-xl px-4 py-3">
           <T id="serviceLocations.loadFailed" />
         </p>
       )}
+
+      <ActionModal
+        isOpen={showResetModal}
+        onClose={() => setShowResetModal(false)}
+        onConfirm={confirmReset}
+        variant="danger"
+        title={t('serviceLocations.resetTitle')}
+        description={t('serviceLocations.resetText')}
+        confirmLabel={<T id="serviceLocations.resetConfirm" />}
+        expectedConfirmationName="RESET"
+      />
 
       <ul className="space-y-3">
         {locations.map((location, index) => (
