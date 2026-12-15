@@ -15,6 +15,8 @@ import {
   LogOut,
   X,
   FileText,
+  Wrench,
+  MapPin,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -75,6 +77,8 @@ export const Sidebar = ({
     { href: '/admin/pages', icon: FileText, label: 'nav.pages' },
     { href: '/admin/navigation', icon: FolderTree, label: 'nav.navigation' },
     { href: '/admin/home-page', icon: Sparkles, label: 'nav.homePage' },
+    { href: '/admin/service-page', icon: Wrench, label: 'nav.servicePage' },
+    { href: '/admin/locations', icon: MapPin, label: 'nav.locations' },
     { href: '/admin/products', icon: Layers, label: 'nav.products' },
     { href: '/admin/categories', icon: FolderTree, label: 'nav.categories' },
     { href: '/admin/news', icon: Newspaper, label: 'nav.news' },

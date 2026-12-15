@@ -7,6 +7,8 @@ export const shell = {
     pages: ['Pages', '页面管理'],
     navigation: ['Navigation', '导航管理'],
     homePage: ['Home Page', '主页内容管理'],
+    servicePage: ['Service Page', '服务页面管理'],
+    locations: ['Locations & Dealers', '网点与经销商管理'],
     products: ['Products', '产品管理'],
     categories: ['Categories', '产品分类'],
     news: ['News & Media', '新闻管理'],
