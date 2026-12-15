@@ -70,7 +70,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-center justify-between bg-black/95 p-4 md:p-10"
+          className="fixed inset-0 z-[100] flex items-center justify-between bg-white p-4 md:p-10"
         >
           {/* Backdrop Close Click */}
           <div className="absolute inset-0 z-0 cursor-zoom-out" onClick={onClose} />
@@ -78,7 +78,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           {/* Close Button */}
           <button
             onClick={onClose}
-            className="absolute top-6 right-6 text-white/70 hover:text-white p-2.5 hover:bg-white/10 rounded-full transition-colors z-[110] cursor-pointer"
+            className="absolute top-6 right-6 text-zinc-500 hover:text-zinc-900 p-2.5 hover:bg-zinc-100 rounded-full transition-colors z-[110] cursor-pointer"
             aria-label="Close Lightbox"
           >
             <X className="w-6 h-6" />
@@ -88,7 +88,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           {images.length > 1 && (
             <button
               onClick={handlePrev}
-              className="relative z-10 p-3 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/15 transition-all cursor-pointer backdrop-blur-md"
+              className="relative z-10 p-3 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer shadow-sm"
               aria-label="Previous Image"
             >
               <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
@@ -117,7 +117,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           {images.length > 1 && (
             <button
               onClick={handleNext}
-              className="relative z-10 p-3 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/15 transition-all cursor-pointer backdrop-blur-md"
+              className="relative z-10 p-3 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer shadow-sm"
               aria-label="Next Image"
             >
               <ChevronRight className="w-6 h-6 stroke-[2.5]" />
@@ -126,7 +126,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
           {/* Index Indicator */}
           {images.length > 1 && (
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-white/10 border border-white/5 text-[10px] font-black tracking-widest text-white/70 uppercase">
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
               {currentIndex + 1} / {images.length}
             </div>
           )}
