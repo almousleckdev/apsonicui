@@ -42,7 +42,7 @@ export const DEFAULT_KEY_FEATURES: KeyFeatureItem[] = [
 export const DEFAULT_STORY_SPLIT: ProductStorySplitContent = {
   title: 'AP110-A PLUS',
   description: 'Built for reliability, fuel efficiency, and smooth city & rural transit.',
-  background: '/images/products/detail/aloba/split-bg.png',
+  background: '',
   variants: [
     { id: 'white', colorLabel: 'White', dotColor: '#FFFFFF', image: '/categories/弯梁车/AP110-A PLUS(白).png' },
     { id: 'red', colorLabel: 'Red', dotColor: '#E53E3E', image: '/categories/弯梁车/AP110-A PLUS(红).png' },

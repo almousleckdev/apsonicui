@@ -203,6 +203,35 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             onChange={(url) => setFormData({ ...formData, performanceImageUrl: url })}
           />
 
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.storyTitle" /></label>
+            <input
+              type="text"
+              value={formData.storyTitle || ''}
+              onChange={(e) => setFormData({ ...formData, storyTitle: e.target.value })}
+              placeholder={t('products.form.storyTitlePlaceholder')}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.storyDescription" /></label>
+            <textarea
+              value={formData.storyDescription || ''}
+              onChange={(e) => setFormData({ ...formData, storyDescription: e.target.value })}
+              placeholder={t('products.form.storyDescriptionPlaceholder')}
+              rows={3}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <SectionImageUpload
+            label={<T id="products.form.storyBackground" />}
+            description={<T id="products.form.storyBackgroundHint" />}
+            value={formData.storyBackgroundImage}
+            onChange={(url) => setFormData({ ...formData, storyBackgroundImage: url })}
+          />
+
           <SpecBannerEditor
             banners={formData.specBanners || []}
             onChange={(banners) => setFormData({ ...formData, specBanners: banners })}

@@ -50,9 +50,13 @@ async function resolveProductDetail(
 
       // 3. Color Variants Section (placed right after Key Features Picture)
       const storySplit = {
-        title: liveDetail.modelName,
-        description: `${liveDetail.modelName} — Built for reliability, optimal fuel economy, and exceptional durability across all terrains.`,
-        background: "/images/products/detail/aloba/split-bg.png",
+        title: liveDetail.storyTitle || liveDetail.modelName,
+        description:
+          liveDetail.storyDescription ||
+          `${liveDetail.modelName} — Built for reliability, optimal fuel economy, and exceptional durability across all terrains.`,
+        // Admin-uploaded only — no shared stock graphic, so a product without one gets no decoration
+        // instead of another model's artwork.
+        background: liveDetail.storyBackgroundImage || "",
         // No admin colors uploaded means no color-variant section — the component already
         // hides itself when `variants` is empty, so no synthetic placeholder variant here.
         variants: liveDetail.colors?.length > 0

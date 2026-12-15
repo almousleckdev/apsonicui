@@ -69,8 +69,8 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
       onMouseEnter={pause}
       onMouseLeave={resume}
     >
-      {/* Decorative background shape if provided and valid */}
-      {background && !background.includes("aloba/split-bg.png") && (
+      {/* Decorative background shape, admin-uploaded per product */}
+      {background && (
         <motion.div
           animate={reduceMotion ? undefined : { y: [0, -14, 0] }}
           transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
