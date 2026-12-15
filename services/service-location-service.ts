@@ -2,10 +2,31 @@ import { ServiceLocation, DEFAULT_SERVICE_LOCATIONS } from '@/lib/types/service-
 import { apiClient, ApiError } from './api-client';
 
 const CONFIG_KEY = 'service_locations_config';
+const CACHE_TAG = 'service-locations';
 
 /** Backend SystemConfig payload: the service locations list is stored as a JSON string. */
 interface StoredConfig {
   configValue?: string;
+}
+
+/**
+ * Busts the public site's cached locations fetch right after an admin save, so a visitor
+ * doesn't keep seeing the pre-edit list for up to the fetch's own 120s revalidate window.
+ * Best-effort: a failure here must never fail the save itself.
+ */
+async function revalidateServiceLocations(): Promise<void> {
+  try {
+    await fetch('/api/revalidate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-revalidate-secret': process.env.NEXT_PUBLIC_REVALIDATE_SECRET || 'dev-revalidate-secret',
+      },
+      body: JSON.stringify({ tags: [CACHE_TAG] }),
+    });
+  } catch {
+    // Best-effort — the page still updates on its own once the normal revalidate window elapses.
+  }
 }
 
 export const serviceLocationService = {
@@ -15,7 +36,7 @@ export const serviceLocationService = {
         method: 'GET',
         requiresAuth: false,
         silent: true, // Don't toast if it doesn't exist yet
-        next: { revalidate: 120 },
+        next: { revalidate: 120, tags: [CACHE_TAG] },
       });
 
       if (response.data && response.data.configValue) {
@@ -61,6 +82,8 @@ export const serviceLocationService = {
         requiresAuth: true,
         body: JSON.stringify({ configValue: JSON.stringify(locations) }),
       });
+
+      await revalidateServiceLocations();
 
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('service-locations-updated'));
