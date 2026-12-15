@@ -185,7 +185,8 @@
     "download": "Télécharger",
     "inspect": "Inspecter",
     "updated": "Mis à jour",
-    "noCategories": "Aucune catégorie n'est disponible pour le moment. Revenez bientôt."
+    "noCategories": "Aucune catégorie n'est disponible pour le moment. Revenez bientôt.",
+    "comingSoon": "Les manuels et vidéos pour cette catégorie arrivent bientôt."
   },
   "metadata": {
     "products": {

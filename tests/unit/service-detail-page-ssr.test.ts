@@ -21,6 +21,7 @@ const messages = {
     manuals: 'Product Manuals',
     videos: 'Assembly Guides',
     noCategories: 'No categories are available for this section yet. Please check back soon.',
+    comingSoon: 'Manuals and videos for this category are coming soon.',
   },
 };
 
@@ -53,9 +54,13 @@ describe('ServiceDetailPage on the server', () => {
     expect(render(null)).toContain('No categories are available');
   });
 
-  it('renders a calm page (no crash) when the category has neither manuals nor videos', () => {
+  it('keeps the hero, title and back link when the category has neither manuals nor videos yet, with a coming-soon message instead of the no-categories text', () => {
     const data: CategoryData = { title: 'Underbone', manuals: [], videos: [], images: [] };
-    expect(() => render(data)).not.toThrow();
+    const html = render(data);
+    expect(html).toContain('Underbone');
+    expect(html).toContain('Back to Services');
+    expect(html).toContain('coming soon');
+    expect(html).not.toContain('No categories are available');
   });
 
   it('shows manual cards by default when manuals exist', () => {

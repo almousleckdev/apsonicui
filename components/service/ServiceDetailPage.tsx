@@ -45,7 +45,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
     setIsLightboxOpen(true);
   };
 
-  if (!data || (!hasManuals && !hasVideos)) {
+  if (!data) {
     return (
       <main className="min-h-screen bg-zinc-50 select-none pb-24 font-sans flex items-center justify-center">
         <p className="text-sm font-semibold text-zinc-500 text-center max-w-sm px-6">{t('noCategories')}</p>
@@ -140,6 +140,10 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
 
       {/* 3. Main Content Wrapper */}
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-12 space-y-24">
+        {!hasManuals && !hasVideos && (
+          <p className="text-sm font-semibold text-zinc-500 text-center max-w-sm mx-auto px-6">{t('comingSoon')}</p>
+        )}
+
         {/* PDF Manuals Section */}
         {hasManuals && tab === 'manuals' && (
         <div>
