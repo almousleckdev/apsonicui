@@ -70,7 +70,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-center justify-between bg-black/95 p-4 md:p-10"
+          className="fixed inset-0 z-[100] flex items-center justify-between bg-zinc-950/85 p-4 md:p-10"
         >
           {/* Backdrop Close Click */}
           <div className="absolute inset-0 z-0 cursor-zoom-out" onClick={onClose} />

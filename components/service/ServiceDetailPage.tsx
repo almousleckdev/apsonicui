@@ -68,7 +68,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
           <motion.div
             key={activeHeroImage}
             initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 0.18, scale: 1.1 }}
+            animate={{ opacity: 0.5, scale: 1.1 }}
             exit={{ opacity: 0, scale: 1.05 }}
             transition={{ duration: 0.6 }}
             className="absolute inset-0 z-0"
@@ -83,7 +83,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/70 to-transparent z-5" />
+        <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-950/40 to-transparent z-5" />
 
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex flex-col justify-between h-full pt-10">
           <Link

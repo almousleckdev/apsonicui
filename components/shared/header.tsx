@@ -38,7 +38,9 @@ export const Header: React.FC = () => {
   ];
   const navItems = published?.configured ? toSiteItems(published.items, locale as Locale) : builtIn;
 
-  const isTransparentPage = pathname === '/';
+  // Any page with its own full-bleed cinematic hero gets a see-through header on load, like the
+  // home page, so the header doesn't hide the top of that hero's background image.
+  const isTransparentPage = pathname === '/' || pathname === '/contact' || pathname === '/services' || pathname.startsWith('/services/');
 
   const { isScrolled, isVisible } = useScrollDirection({
     scrolledThreshold: 60,

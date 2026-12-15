@@ -83,7 +83,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
           <span className="font-extrabold text-xs uppercase tracking-[0.25em] text-brand-green">
             {t("coreServices")}
           </span>
-          <h2 className="text-3xl sm:text-5xl font-black mt-3 text-zinc-950 uppercase tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-black mt-3 text-zinc-950 tracking-tight">
             {t("careSpares")}
           </h2>
         </div>
@@ -101,14 +101,14 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
                       alt={card.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 550px"
-                      className="object-contain p-2 transition-transform duration-700 group-hover:scale-105"
+                      className="object-contain p-8 transition-transform duration-700 group-hover:scale-105"
                       priority={index === 0}
                     />
                   </div>
 
                   <div className="pt-6 flex flex-col justify-between flex-grow text-center items-center">
                     <div>
-                      <h3 className="text-xl sm:text-2xl font-black text-zinc-900 group-hover:text-brand-green transition-colors duration-300 tracking-tight">
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-zinc-900 group-hover:text-brand-green transition-colors duration-300 tracking-tight">
                         {card.title}
                       </h3>
                       <p className="text-xs sm:text-sm text-zinc-500 max-w-sm mt-3 leading-relaxed font-semibold">
@@ -135,7 +135,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
           <span className="font-extrabold text-xs uppercase tracking-[0.25em] text-brand-green">
             {t("branches")}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black mt-2 text-zinc-950 uppercase tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-black mt-2 text-zinc-950 tracking-tight">
             {t("officialOffices")}
           </h2>
         </div>

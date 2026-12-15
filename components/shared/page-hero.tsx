@@ -23,7 +23,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
   return (
     <section
       className={cn(
-        "relative flex items-center justify-center overflow-hidden bg-zinc-950",
+        "relative flex items-center justify-center overflow-hidden bg-zinc-950 pt-20",
         isFullHeight ? "h-screen w-full" : "h-[55vh] min-h-[480px]"
       )}
     >
