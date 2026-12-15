@@ -130,6 +130,7 @@ export const servicePage = {
     workingHours: ['Working hours', '营业时间'],
     active: ['Active', '启用'],
     showOnHomepage: ['Show on homepage finder', '在主页查找器中显示'],
+    showOnHomepageHint: ['Leave as shown to use the default for this type: dealers and service points are shown by default, offices are hidden by default.', '保持当前状态即可使用该类型的默认设置：经销商和服务点默认显示，办事处默认隐藏。'],
     displayOrder: ['Display order', '显示顺序'],
   },
 } as const satisfies CatalogNode;
