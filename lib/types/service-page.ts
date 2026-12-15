@@ -13,18 +13,14 @@ export interface ServiceHeroConfig {
 
 export interface ServiceFeatureCard {
   id: string;
-  titleEn: string;
-  titleFr?: string;
-  titleZh?: string;
+  /** The Category this card represents; its name and image are resolved from here, never stored on the card. */
+  categoryId: number;
   descriptionEn: string;
   descriptionFr?: string;
   descriptionZh?: string;
   ctaTextEn: string;
   ctaTextFr?: string;
   ctaTextZh?: string;
-  image: string;
-  imageScale?: number;
-  href: string;
 }
 
 export interface ServiceFaqItem {
@@ -90,38 +86,9 @@ export const DEFAULT_SERVICE_PAGE_CONFIG: ServicePageConfig = {
     highlightZh: '一路向前，无忧出行',
     backgroundImage: '/images/development-history.jpg',
   },
-  featureCards: [
-    {
-      id: 'locations-manuals',
-      titleEn: 'Two-Wheelers',
-      titleFr: 'Deux-roues',
-      titleZh: '两轮车',
-      descriptionEn: 'Model manuals and after-sales service network lookup',
-      descriptionFr: 'Téléchargement des manuels et recherche du réseau de service après-vente',
-      descriptionZh: '车型手册下载与售后服务网点查询',
-      ctaTextEn: 'View Now',
-      ctaTextFr: 'Voir maintenant',
-      ctaTextZh: '立即查看',
-      image: '/products/AP110-A-PLUS(白).png',
-      imageScale: 0.85,
-      href: '/services/locations',
-    },
-    {
-      id: 'parts-tricycles',
-      titleEn: 'Tricycles',
-      titleFr: 'Tricycles',
-      titleZh: '三轮车',
-      descriptionEn: 'Model manuals and after-sales service network lookup',
-      descriptionFr: 'Téléchargement des manuels et recherche du réseau de service après-vente',
-      descriptionZh: '车型手册下载与售后服务网点查询',
-      ctaTextEn: 'View Now',
-      ctaTextFr: 'Voir maintenant',
-      ctaTextZh: '立即查看',
-      image: '/dropdown/44.jpg',
-      imageScale: 0.85,
-      href: '/services/parts',
-    },
-  ],
+  // No default cards: a card must reference a real category's id, which doesn't exist until the
+  // backend has categories. The admin adds cards through the picker once categories are set up.
+  featureCards: [],
   faqs: [
     {
       id: '1',
