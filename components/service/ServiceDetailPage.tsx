@@ -141,6 +141,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
       {/* 3. Main Content Wrapper */}
       <div key={selectedCategory} className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-20 space-y-24">
         {/* PDF Manuals Section */}
+        {currentData.manuals && currentData.manuals.length > 0 && (
         <div>
           <div className="flex items-center gap-3.5 mb-10">
             <div className="w-12 h-12 rounded-2xl bg-brand-green/10 flex items-center justify-center text-brand-green">
@@ -200,6 +201,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             ))}
           </div>
         </div>
+        )}
 
         {/* Video Tutorials Section */}
         {currentData.videos && currentData.videos.length > 0 && (
