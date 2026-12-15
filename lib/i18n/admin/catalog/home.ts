@@ -12,6 +12,7 @@ export const home = {
     previewTitle: ['Preview (not yet saved)', '预览（尚未保存）'],
     previewClose: ['Close preview', '关闭预览'],
     save: ['Save changes', '保存更改'],
+    loadFailed: ['Could not load the home page config. Saving is disabled until this is fixed.', '无法加载主页配置，修复前无法保存。'],
     saveFailed: ['Failed to save the home page', '无法保存主页'],
     resetFailed: ['Failed to reset the home page', '无法重置主页'],
     testimonialsIncomplete: ['Some testimonials are incomplete. Please fix the highlighted fields before saving.', '部分客户评价不完整，请先修正高亮的字段再保存。'],
