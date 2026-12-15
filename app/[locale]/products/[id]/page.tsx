@@ -9,6 +9,8 @@ import { productService } from "@/services/product";
 import { getProductDetailContent } from "@/lib/data/product-detail";
 import type { ProductDetailData } from "@/lib/data/product-detail";
 import { resolveProductText } from "@/lib/products/resolve-product-text";
+import { PageRenderer } from "@/components/page-builder/renderer/PageRenderer";
+import type { Locale } from "@/lib/page-builder/types";
 
 interface ProductDetailPageProps {
   params: Promise<{
@@ -164,6 +166,7 @@ async function resolveProductDetail(
         },
         reviews,
         techSpecs,
+        customSections: liveDetail.customSections ?? [],
       };
     }
   } catch (err) {
@@ -204,6 +207,11 @@ export default async function ProductDetailPage({
       {/* 5. Last Section: Typed Product Technical Specifications Grid Table */}
       {content.techSpecs && (
         <ProductTechSpecs content={content.techSpecs} />
+      )}
+
+      {/* 6. Additional sections (managed in the admin: Products > a product's "Additional sections" tab) */}
+      {content.customSections.length > 0 && (
+        <PageRenderer document={{ schemaVersion: 1, meta: {}, seo: {}, sections: content.customSections }} locale={locale as Locale} />
       )}
     </main>
   );

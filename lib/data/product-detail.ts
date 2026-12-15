@@ -4,6 +4,7 @@ import {
   DEFAULT_STORY_SPLIT,
   DEFAULT_SPEC_BANNERS,
 } from './specs/default-product-specs';
+import type { PageSection } from '@/lib/page-builder/types';
 
 export interface ProductHeroContent {
   headlineLines: Array<{ text: string; color: 'white' | 'brand' }>;
@@ -115,6 +116,7 @@ export interface ProductDetailData {
   aestheticDesign: ProductAestheticContent;
   reviews: ProductReviewItem[];
   techSpecs: ProductTechSpecsContent;
+  customSections: PageSection[];
 }
 
 export { DEFAULT_KEY_FEATURES, DEFAULT_STORY_SPLIT, DEFAULT_SPEC_BANNERS };
@@ -174,6 +176,7 @@ export const getProductDetailContent = (id: string): ProductDetailData => {
         { label: 'STARTER', value: 'Kick / Electric' },
       ],
     },
+    customSections: [],
   };
 };
 

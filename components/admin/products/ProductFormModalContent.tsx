@@ -9,6 +9,7 @@ import { FileText, Image as ImageIcon } from 'lucide-react';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import { LanguageTabs, suffixOf, type AdminLang } from '@/components/admin/shared/LanguageTabs';
+import { EmbeddedSectionsEditor } from '@/components/page-builder/editor/EmbeddedSectionsEditor';
 
 interface ProductFormContentProps {
   formData: CreateProductPayload;
@@ -37,7 +38,7 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
   onSubmit,
 }) => {
   const { t } = useAdminText();
-  const [activeTab, setActiveTab] = useState<'basic' | 'sections' | 'colors' | 'specs'>('basic');
+  const [activeTab, setActiveTab] = useState<'basic' | 'sections' | 'colors' | 'specs' | 'blocks'>('basic');
   const [lang, setLang] = useState<AdminLang>('en');
   // Unlike most editors in this app, the Product entity's English field has no "En" suffix
   // (modelName, not modelNameEn) — only French/Chinese get one (modelNameFr/modelNameZh).
@@ -92,6 +93,13 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
           className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer ${activeTab === 'specs' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.specs" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('blocks')}
+          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'blocks' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+        >
+          <T id="products.form.tabs.blocks" />
         </button>
       </div>
         <LanguageTabs value={lang} onChange={setLang} />
@@ -335,6 +343,14 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             />
           )}
         </div>
+      )}
+
+      {/* Tab 5: Additional sections, from the same library as /admin/pages */}
+      {activeTab === 'blocks' && (
+        <EmbeddedSectionsEditor
+          sections={formData.customSections ?? []}
+          onChange={(customSections) => setFormData({ ...formData, customSections })}
+        />
       )}
     </form>
   );

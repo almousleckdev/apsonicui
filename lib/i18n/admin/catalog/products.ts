@@ -52,6 +52,7 @@ export const products = {
         sections: ['2. Detail section pictures', '2. 详情区域图片'],
         colors: ['3. Colors & variants', '3. 颜色与款式'],
         specs: ['4. Technical specs', '4. 技术参数'],
+        blocks: ['5. Additional sections', '5. 附加区块'],
       },
       modelName: ['Model name', '型号名称'],
       modelPlaceholder: ['e.g. AP110-A PLUS', '例如：AP110-A PLUS'],
