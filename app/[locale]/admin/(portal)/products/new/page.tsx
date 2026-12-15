@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductFormContent } from '@/components/admin/products/ProductFormModalContent';
+import { ProductPreviewModal } from '@/components/admin/products/ProductPreviewModal';
 import { AdminBackNav } from '@/components/admin/AdminBackNav';
 import { productService, CreateProductPayload } from '@/services/product';
 import { categoryService, CategoryItem } from '@/services/category';
 import { useToast } from '@/components/ui/Toast';
-import { Save } from 'lucide-react';
+import { Eye, Save } from 'lucide-react';
 import { getErrorMessage } from '@/lib/utils/errors';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
@@ -37,6 +38,7 @@ export default function AdminNewProductPage() {
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [formData, setFormData] = useState<CreateProductPayload>(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     categoryService.getAdminCategories().then((cats) => {
@@ -71,6 +73,13 @@ export default function AdminNewProductPage() {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              onClick={() => setShowPreview(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5" /> <T id="home.preview" />
+            </button>
+            <button
+              type="button"
               onClick={() => router.push('/admin/products')}
               className="px-5 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
             >
@@ -100,6 +109,8 @@ export default function AdminNewProductPage() {
           />
         </div>
       </div>
+
+      <ProductPreviewModal isOpen={showPreview} onClose={() => setShowPreview(false)} formData={formData} />
     </>
   );
 }

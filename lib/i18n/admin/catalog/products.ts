@@ -17,6 +17,7 @@ export const products = {
     confirmDelete: ['Delete product', '删除产品'],
     confirmDeleteText: ['Are you sure you want to delete this motorcycle model? It will be removed from the catalogue and from the pages visitors see.', '确定要删除此摩托车型号吗？它将从目录和访客可见的页面中移除。'],
     deleteConfirm: ['Delete product', '删除产品'],
+    previewTitle: ['Preview (not yet saved)', '预览（尚未保存）'],
     columns: {
       photo: ['Model photo', '型号图片'],
       model: ['Model / slug', '型号 / 标识'],

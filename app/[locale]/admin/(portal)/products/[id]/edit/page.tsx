@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductFormContent } from '@/components/admin/products/ProductFormModalContent';
+import { ProductPreviewModal } from '@/components/admin/products/ProductPreviewModal';
 import { AdminBackNav } from '@/components/admin/AdminBackNav';
 import { productService, CreateProductPayload } from '@/services/product';
 import { categoryService, CategoryItem } from '@/services/category';
 import { useToast } from '@/components/ui/Toast';
-import { Loader2, Save } from 'lucide-react';
+import { Eye, Loader2, Save } from 'lucide-react';
 import { getErrorMessage } from '@/lib/utils/errors';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
@@ -23,6 +24,7 @@ export default function AdminEditProductPage() {
   const [formData, setFormData] = useState<CreateProductPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   // The form edits a non-null payload; this page holds null until the product has loaded. Ignore updates until then.
   const updateFormData: React.Dispatch<React.SetStateAction<CreateProductPayload>> = (action) => {
@@ -75,6 +77,15 @@ export default function AdminEditProductPage() {
           <AdminBackNav href="/admin/products" />
 
           <div className="flex items-center gap-3">
+            {formData && (
+              <button
+                type="button"
+                onClick={() => setShowPreview(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" /> <T id="home.preview" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => router.push('/admin/products')}
@@ -113,6 +124,8 @@ export default function AdminEditProductPage() {
           )}
         </div>
       </div>
+
+      {formData && <ProductPreviewModal isOpen={showPreview} onClose={() => setShowPreview(false)} formData={formData} />}
     </>
   );
 }

@@ -1,0 +1,132 @@
+'use client';
+
+import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
+import { useLocale } from 'next-intl';
+import { T } from '@/components/admin/T';
+import { ProductHero } from '@/components/products/detail/ProductHero';
+import { ProductKeyFeatures } from '@/components/products/detail/ProductKeyFeatures';
+import { ProductStorySplit } from '@/components/products/detail/ProductStorySplit';
+import { ProductSpecBanner } from '@/components/products/detail/ProductSpecBanner';
+import { ProductTechSpecs } from '@/components/products/detail/ProductTechSpecs';
+import { PageRenderer } from '@/components/page-builder/renderer/PageRenderer';
+import { resolveProductText } from '@/lib/products/resolve-product-text';
+import type { CreateProductPayload } from '@/services/product';
+import type { Locale } from '@/lib/page-builder/types';
+
+interface ProductPreviewModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  /** The in-progress (not yet saved) product form state — previewed exactly as a visitor would see it if saved now. */
+  formData: CreateProductPayload;
+}
+
+/**
+ * Renders the same client components the public product page uses, fed with the admin's current unsaved form
+ * state, so "Preview" shows the real page layout instead of a static mockup — same pattern as HomePagePreviewModal.
+ */
+export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen, onClose, formData }) => {
+  const locale = useLocale();
+
+  const modelName = resolveProductText({ en: formData.modelName, fr: formData.modelNameFr, zh: formData.modelNameZh }, locale);
+
+  const hero = {
+    headlineLines: [
+      { text: modelName, color: 'brand' as const },
+      { text: 'POWER & RELIABILITY', color: 'white' as const },
+    ],
+    left: formData.coverImageUrl,
+    middle: formData.coverImageUrl,
+    rider: formData.heroImageUrl,
+  };
+
+  const keyFeatures = [
+    { title: 'Superior Performance & Stability', image: formData.performanceImageUrl, layout: 'below' as const },
+  ];
+
+  const storySplit = {
+    title: resolveProductText({ en: formData.storyTitle, fr: formData.storyTitleFr, zh: formData.storyTitleZh }, locale) || modelName,
+    description:
+      resolveProductText({ en: formData.storyDescription, fr: formData.storyDescriptionFr, zh: formData.storyDescriptionZh }, locale) ||
+      `${modelName} — Built for reliability, optimal fuel economy, and exceptional durability across all terrains.`,
+    background: formData.storyBackgroundImage || '',
+    variants: (formData.colors || []).map((c, i) => ({
+      id: String(c.id ?? c.colorName ?? i),
+      colorLabel: c.colorName,
+      dotColor: c.hexCode,
+      image: c.imageUrl,
+    })),
+  };
+
+  const specBanners = (formData.specBanners || [])
+    .filter((b) => b.imageUrl)
+    .map((b, i) => ({
+      id: String(b.id ?? i),
+      background: b.imageUrl,
+      align: 'left' as const,
+      titleLines: [resolveProductText({ en: b.title, fr: b.titleFr, zh: b.titleZh }, locale) || `SPECIFICATION ${i + 1}`],
+      description: resolveProductText({ en: b.description, fr: b.descriptionFr, zh: b.descriptionZh }, locale),
+      metric: b.metricLabel ? { label: b.metricLabel, value: Number(b.metricValue) || 0, unit: b.metricUnit || '' } : undefined,
+    }));
+
+  const techSpecs = {
+    keySpecs: (formData.specs || []).filter((s) => s.isKeyMetric).map((s) => ({ label: s.specKey, value: Number(s.specValue) || 0, unit: s.unit })),
+    fullSpecs: (formData.specs || []).map((s) => ({ label: s.specKey, value: s.unit ? `${s.specValue} ${s.unit}` : s.specValue })),
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[100] flex flex-col bg-zinc-900/60 p-3 sm:p-6"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.99 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-4 py-3 shrink-0">
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+                <T id="products.previewTitle" />
+              </span>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close preview"
+                className="inline-flex items-center justify-center rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <main className="relative w-full bg-zinc-950">
+                <ProductHero content={hero} productId="preview" />
+                <ProductKeyFeatures content={keyFeatures} />
+                <ProductStorySplit content={storySplit} productId="preview" />
+                {specBanners.map((banner, i) => (
+                  <ProductSpecBanner key={banner.id} content={banner} productId="preview" index={i} />
+                ))}
+                <ProductTechSpecs content={techSpecs} />
+                {(formData.customSections?.length ?? 0) > 0 && (
+                  <PageRenderer
+                    document={{ schemaVersion: 1, meta: {}, seo: {}, sections: formData.customSections ?? [] }}
+                    locale={locale as Locale}
+                  />
+                )}
+              </main>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
