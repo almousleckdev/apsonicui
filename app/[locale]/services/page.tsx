@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { getFeatureCards } from "@/lib/data/service-page";
-import { getLocalizedFaqs } from "@/lib/data/faq";
-import { offices } from "@/lib/data/contact-page";
+import { servicePageService } from "@/services/service-page-service";
+import { serviceLocationService } from "@/services/service-location-service";
+import { resolveFaq } from "@/lib/service-page/faq";
 import { PageHero } from "@/components/shared/page-hero";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { Phone, Mail, MapPin, ExternalLink, HelpCircle, ArrowRight } from "lucide-react";
@@ -29,22 +29,55 @@ interface ServicesPageProps {
   params: Promise<{ locale: string }>;
 }
 
+type TextLocale = "en" | "fr" | "zh";
+
+function localeOf(locale: string): TextLocale {
+  return locale === "fr" || locale === "zh" ? locale : "en";
+}
+
+/** English-fallback text resolution, matching lib/service-page/faq.ts's rule for every other admin-edited field. */
+function pick(byLocale: Partial<Record<TextLocale, string | undefined>>, locale: string): string {
+  const wanted = localeOf(locale);
+  return (byLocale[wanted] ?? "").trim() || (byLocale.en ?? "").trim();
+}
+
 export default async function ServicesPage({ params }: ServicesPageProps) {
   const { locale } = await params;
-  
+
   const t = await getTranslations("services");
-  const cards = getFeatureCards(t);
-  const faqs = getLocalizedFaqs(locale);
+  const [config, locations] = await Promise.all([
+    servicePageService.getServicePageConfig(),
+    serviceLocationService.getServiceLocations(),
+  ]);
+
+  const hero = {
+    title: pick({ en: config.hero.titleEn, fr: config.hero.titleFr, zh: config.hero.titleZh }, locale),
+    subtitle: pick({ en: config.hero.subtitleEn, fr: config.hero.subtitleFr, zh: config.hero.subtitleZh }, locale),
+    highlight: pick({ en: config.hero.highlightEn, fr: config.hero.highlightFr, zh: config.hero.highlightZh }, locale),
+  };
+
+  const cards = config.featureCards.map((card) => ({
+    id: card.id,
+    title: pick({ en: card.titleEn, fr: card.titleFr, zh: card.titleZh }, locale),
+    description: pick({ en: card.descriptionEn, fr: card.descriptionFr, zh: card.descriptionZh }, locale),
+    ctaText: pick({ en: card.ctaTextEn, fr: card.ctaTextFr, zh: card.ctaTextZh }, locale),
+    image: card.image,
+    href: card.href,
+  }));
+
+  const offices = locations.filter((l) => l.active);
+
+  const faqs = config.faqs.map((f) => ({ id: f.id, ...resolveFaq(f, locale) }));
 
   return (
     <main className="min-h-screen bg-zinc-50 pb-20 select-none">
-      
+
       {/* 1. Reusable Cinematic Hero - Made Full Height */}
       <PageHero
-        title={t("heroTitle")}
-        subtitle={t("heroSubtitle")}
-        highlight={t("heroHighlight")}
-        bgImage="/images/development-history.jpg"
+        title={hero.title}
+        subtitle={hero.subtitle}
+        highlight={hero.highlight}
+        bgImage={config.hero.backgroundImage}
         isFullHeight={true}
       />
 
@@ -64,7 +97,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
             <ScrollReveal key={card.id} variant="fadeUp" delay={0.15 * index}>
               <Link href={card.href} className="group block h-full select-none cursor-pointer">
                 <div className="flex flex-col h-full bg-transparent transition-all duration-300 rounded-[32px]">
-                  
+
                   {/* Aspect ratio frame with completely transparent container */}
                   <div className="relative w-full h-[280px] sm:h-[380px] bg-transparent overflow-hidden flex items-center justify-center">
                     <Image
@@ -112,13 +145,13 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {offices.map((office, idx) => (
-            <ScrollReveal key={idx} variant="fadeUp" delay={idx * 0.06}>
+          {offices.map((office) => (
+            <ScrollReveal key={office.id} variant="fadeUp" delay={0.06}>
               <div className="bg-white rounded-3xl overflow-hidden border border-zinc-100 hover:border-zinc-200/80 transition-all duration-300 hover:shadow-xl flex flex-col h-full group">
                 <div className="h-44 w-full bg-zinc-100 relative overflow-hidden">
-                  {office.mapUrl ? (
+                  {office.mapEmbedUrl ? (
                     <iframe
-                      src={office.mapUrl}
+                      src={office.mapEmbedUrl}
                       width="100%"
                       height="100%"
                       style={{ border: 0 }}
@@ -142,7 +175,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
                 <div className="p-6 flex flex-col flex-grow">
                   <div className="flex items-center gap-2 mb-1">
                     <h4 className="text-zinc-900 font-extrabold text-base">
-                      {office.city}
+                      {office.city || office.name}
                     </h4>
                     <span className="text-xs text-zinc-400 font-bold">({office.country.split(" ").slice(-1)[0]})</span>
                   </div>
@@ -151,24 +184,28 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
                   </p>
 
                   <div className="space-y-2 pt-4 border-t border-zinc-100/60">
-                    <a
-                      href={`tel:${office.phone}`}
-                      className="flex items-center gap-2.5 text-xs text-zinc-600 hover:text-brand-green font-medium transition-colors"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      {office.phone}
-                    </a>
-                    <a
-                      href={`mailto:${office.email}`}
-                      className="flex items-center gap-2.5 text-xs text-zinc-600 hover:text-brand-green font-medium transition-colors"
-                    >
-                      <Mail className="w-3.5 h-3.5" />
-                      {office.email}
-                    </a>
+                    {office.phone && (
+                      <a
+                        href={`tel:${office.phone}`}
+                        className="flex items-center gap-2.5 text-xs text-zinc-600 hover:text-brand-green font-medium transition-colors"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        {office.phone}
+                      </a>
+                    )}
+                    {office.email && (
+                      <a
+                        href={`mailto:${office.email}`}
+                        className="flex items-center gap-2.5 text-xs text-zinc-600 hover:text-brand-green font-medium transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        {office.email}
+                      </a>
+                    )}
                   </div>
 
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address + ", " + office.city + ", " + office.country)}`}
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address + ", " + (office.city ?? "") + ", " + office.country)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-5 w-full py-2.5 rounded-xl bg-zinc-50 text-[10px] uppercase tracking-widest font-extrabold text-zinc-900 hover:bg-brand-green hover:text-white transition-all flex items-center justify-center gap-2 border border-zinc-100"
