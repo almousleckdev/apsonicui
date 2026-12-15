@@ -1,5 +1,5 @@
 import { ServiceLocation, DEFAULT_SERVICE_LOCATIONS } from '@/lib/types/service-location';
-import { apiClient } from './api-client';
+import { apiClient, ApiError } from './api-client';
 
 const CONFIG_KEY = 'service_locations_config';
 
@@ -26,6 +26,32 @@ export const serviceLocationService = {
       // Not saved yet (404) or unreachable: fall back to the defaults.
     }
     return DEFAULT_SERVICE_LOCATIONS;
+  },
+
+  /**
+   * For the admin screen only: a real fetch failure must never surface as the seed defaults,
+   * since a careless Save right after loading would then overwrite real admin-entered data with
+   * them. Only a 404 ("nothing saved yet") is treated as the defaults; anything else rejects.
+   */
+  async getServiceLocationsStrict(): Promise<ServiceLocation[]> {
+    try {
+      const response = await apiClient<StoredConfig>(`/cms/config/${CONFIG_KEY}`, {
+        method: 'GET',
+        requiresAuth: false,
+        silent: true,
+      });
+
+      if (response.data && response.data.configValue) {
+        const stored = JSON.parse(response.data.configValue);
+        if (Array.isArray(stored)) return stored;
+      }
+      return DEFAULT_SERVICE_LOCATIONS;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        return DEFAULT_SERVICE_LOCATIONS;
+      }
+      throw e;
+    }
   },
 
   async saveServiceLocations(locations: ServiceLocation[]): Promise<ServiceLocation[]> {

@@ -22,20 +22,25 @@ export default function AdminLocationsPage() {
   const [locations, setLocations] = useState<ServiceLocation[]>([]);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const { toast } = useToast();
   const { t } = useAdminText();
 
+  const fetchLocations = async () => {
+    setLoading(true);
+    try {
+      const list = await serviceLocationService.getServiceLocationsStrict();
+      setLocations(list);
+      setLoadError(false);
+    } catch (error) {
+      console.error('Failed to load locations', error);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchLocations = async () => {
-      try {
-        const list = await serviceLocationService.getServiceLocations();
-        setLocations(list);
-      } catch (error) {
-        console.error('Failed to load locations', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchLocations();
   }, []);
 
@@ -44,6 +49,7 @@ export default function AdminLocationsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loadError) return;
     try {
       await serviceLocationService.saveServiceLocations(locations);
       setSaved(true);
@@ -66,6 +72,15 @@ export default function AdminLocationsPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          {loadError && (
+            <button
+              type="button"
+              onClick={fetchLocations}
+              className="inline-flex items-center gap-2 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
+            >
+              <T id="serviceLocations.retry" />
+            </button>
+          )}
           {saved && (
             <span className="flex items-center gap-1.5 text-emerald-600 text-xs font-bold bg-emerald-50 px-3.5 py-2.5 rounded-xl border border-emerald-200/60 animate-in fade-in">
               <CheckCircle2 className="w-4 h-4 text-brand-green" /> <T id="serviceLocations.saved" />
@@ -80,12 +95,19 @@ export default function AdminLocationsPage() {
           </button>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-green text-white font-bold text-2xs uppercase tracking-wider rounded-lg hover:bg-green-700 transition-all cursor-pointer"
+            disabled={loadError}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-green text-white font-bold text-2xs uppercase tracking-wider rounded-lg hover:bg-green-700 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Save className="w-3.5 h-3.5" /> <T id="serviceLocations.save" />
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200/60 rounded-xl px-4 py-3">
+          <T id="serviceLocations.loadFailed" />
+        </p>
+      )}
 
       <ul className="space-y-3">
         {locations.map((location, index) => (

@@ -184,7 +184,8 @@
     "galleryDesc": "查看高清分解图解以帮助您定位和识别原厂部件。",
     "download": "下载手册",
     "inspect": "预览图解",
-    "updated": "更新于"
+    "updated": "更新于",
+    "noCategories": "该板块暂无可用分类，请稍后再来查看。"
   },
   "metadata": {
     "products": {

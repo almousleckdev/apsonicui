@@ -31,4 +31,10 @@ describe('buildCategoryDataMap', () => {
     const map = buildCategoryDataMap(categories, content, products, 'en', '/fallback.jpg');
     expect(map.underbone.manuals.map((m) => m.imageUrl)).toEqual(['/one.jpg', '/two.jpg']);
   });
+
+  it('drops products with no image instead of turning them into blank gallery entries', () => {
+    const products = { underbone: [{ image: '/one.jpg' }, { image: '' }, { image: undefined }] as never };
+    const map = buildCategoryDataMap(categories, {}, products, 'en', '/fallback.jpg');
+    expect(map.underbone.images).toEqual(['/one.jpg']);
+  });
 });

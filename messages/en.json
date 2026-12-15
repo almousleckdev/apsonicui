@@ -184,7 +184,8 @@
     "galleryDesc": "Browse HD parts catalogs to isolate, recognize, and order specific components.",
     "download": "Download",
     "inspect": "Inspect",
-    "updated": "Updated"
+    "updated": "Updated",
+    "noCategories": "No categories are available for this section yet. Please check back soon."
   },
   "metadata": {
     "products": {

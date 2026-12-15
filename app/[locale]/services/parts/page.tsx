@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ServiceDetailPage } from "@/components/service/ServiceDetailPage";
 import { buildCategoryDataMap } from "@/lib/service/build-category-data";
-import { categoryService } from "@/services/category";
+import { categoryService, type CategoryItem } from "@/services/category";
 import { productService, type ProductListItem } from "@/services/product";
 import { servicePageService } from "@/services/service-page-service";
 
@@ -31,7 +31,7 @@ export default async function PartsPage({ params }: PartsPageProps) {
   const { locale } = await params;
 
   const [allCategories, config] = await Promise.all([
-    categoryService.getPublicCategories(),
+    categoryService.getPublicCategories().catch(() => [] as CategoryItem[]),
     servicePageService.getServicePageConfig(),
   ]);
   const categories = allCategories.filter((c) => c.parentType === "three-wheeler");

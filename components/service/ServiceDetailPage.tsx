@@ -10,6 +10,7 @@ import { VideoPlayer } from '@/components/ui/video-player';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
 import type { CategoryData } from '@/lib/service/build-category-data';
+import { lightboxIndexFor } from '@/lib/service/lightbox-index';
 import { ServiceCategoryTabs } from './ServiceCategoryTabs';
 
 interface ServiceDetailPageProps {
@@ -38,11 +39,15 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   const { isVisible: isHeaderVisible } = useScrollDirection();
   const sectionAnchorRef = useRef<HTMLDivElement>(null);
 
-  const activeHeroImage =
-    currentData.manuals[0]?.imageUrl || currentData.images[0] || heroImage;
+  const activeHeroImage = currentData
+    ? currentData.manuals[0]?.imageUrl || currentData.images[0] || heroImage
+    : heroImage;
 
-  const openLightbox = (index: number) => {
-    setLightboxIndex(index);
+  const openLightbox = (manualIndex: number) => {
+    if (!currentData) return;
+    const resolvedIndex = lightboxIndexFor(manualIndex, currentData.images.length);
+    if (resolvedIndex === null) return;
+    setLightboxIndex(resolvedIndex);
     setIsLightboxOpen(true);
   };
 
@@ -59,6 +64,14 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
     }
     hasScrolledForTab.current = true;
   }, [selectedCategory]);
+
+  if (!currentData) {
+    return (
+      <main className="min-h-screen bg-zinc-50 select-none pb-24 font-sans flex items-center justify-center">
+        <p className="text-sm font-semibold text-zinc-500 text-center max-w-sm px-6">{t('noCategories')}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-zinc-50 select-none pb-24 font-sans">

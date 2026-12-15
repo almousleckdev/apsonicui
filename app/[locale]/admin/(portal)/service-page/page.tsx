@@ -17,25 +17,31 @@ export default function AdminServicePage() {
   const [config, setConfig] = useState<ServicePageConfig>(DEFAULT_SERVICE_PAGE_CONFIG);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const { toast } = useToast();
   const { t } = useAdminText();
 
+  const fetchConfig = async () => {
+    setLoading(true);
+    try {
+      const cfg = await servicePageService.getServicePageConfigStrict();
+      setConfig(cfg);
+      setLoadError(false);
+    } catch (error) {
+      console.error('Failed to load config', error);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchConfig = async () => {
-      try {
-        const cfg = await servicePageService.getServicePageConfig();
-        setConfig(cfg);
-      } catch (error) {
-        console.error('Failed to load config', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchConfig();
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loadError) return;
     try {
       await servicePageService.saveServicePageConfig(config);
       setSaved(true);
@@ -75,6 +81,15 @@ export default function AdminServicePage() {
           </div>
 
           <div className="flex items-center gap-3">
+            {loadError && (
+              <button
+                type="button"
+                onClick={fetchConfig}
+                className="inline-flex items-center gap-2 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
+              >
+                <T id="servicePage.retry" />
+              </button>
+            )}
             {saved && (
               <span className="flex items-center gap-1.5 text-emerald-600 text-xs font-bold bg-emerald-50 px-3.5 py-2.5 rounded-xl border border-emerald-200/60 animate-in fade-in">
                 <CheckCircle2 className="w-4 h-4 text-brand-green" /> <T id="servicePage.saved" />
@@ -89,12 +104,19 @@ export default function AdminServicePage() {
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-green text-white font-bold text-2xs uppercase tracking-wider rounded-lg hover:bg-green-700 transition-all cursor-pointer"
+              disabled={loadError}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-green text-white font-bold text-2xs uppercase tracking-wider rounded-lg hover:bg-green-700 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Save className="w-3.5 h-3.5" /> <T id="servicePage.save" />
             </button>
           </div>
         </div>
+
+        {loadError && (
+          <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200/60 rounded-xl px-4 py-3">
+            <T id="servicePage.loadFailed" />
+          </p>
+        )}
 
         <HeroSectionEditor hero={config.hero} onChange={(hero) => setConfig({ ...config, hero })} />
 

@@ -14,6 +14,8 @@ export const servicePage = {
     resetConfirm: ['Reset', '恢复'],
     saveFailed: ['Failed to save changes. Please try again.', '保存失败，请重试。'],
     resetFailed: ['Failed to reset. Please try again.', '恢复失败，请重试。'],
+    loadFailed: ['Failed to load the current configuration. Saving is disabled until the page reloads successfully, so your existing content is not overwritten.', '加载当前配置失败。为避免覆盖现有内容，保存功能已禁用，请刷新页面重试。'],
+    retry: ['Retry', '重试'],
     hero: {
       title: ['Hero', '页面横幅'],
       titleEn: ['Title (English)', '标题（英文）'],
@@ -114,6 +116,8 @@ export const servicePage = {
     resetConfirm: ['Reset', '恢复'],
     saveFailed: ['Failed to save changes. Please try again.', '保存失败，请重试。'],
     resetFailed: ['Failed to reset. Please try again.', '恢复失败，请重试。'],
+    loadFailed: ['Failed to load the current locations list. Saving is disabled until the page reloads successfully, so your existing locations are not overwritten.', '加载网点列表失败。为避免覆盖现有网点，保存功能已禁用，请刷新页面重试。'],
+    retry: ['Retry', '重试'],
     name: ['Name', '名称'],
     type: ['Type', '类型'],
     typeOffice: ['Office', '办事处'],

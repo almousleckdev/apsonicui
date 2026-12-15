@@ -52,7 +52,7 @@ export function buildCategoryDataMap(
   const result: Record<string, CategoryData> = {};
 
   for (const category of categories) {
-    const images = (productsByCategorySlug[category.slug] ?? []).map((p) => p.image);
+    const images = (productsByCategorySlug[category.slug] ?? []).map((p) => p.image).filter(Boolean);
     const categoryContent = contentFor(content, category.id);
 
     const manuals = categoryContent.manuals.map((m, idx) => ({
