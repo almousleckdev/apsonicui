@@ -4,6 +4,7 @@ import { ProductKeyFeatures } from "@/components/products/detail/ProductKeyFeatu
 import { ProductStorySplit } from "@/components/products/detail/ProductStorySplit";
 import { ProductSpecBanner } from "@/components/products/detail/ProductSpecBanner";
 import { ProductTechSpecs } from "@/components/products/detail/ProductTechSpecs";
+import { ProductAestheticSection } from "@/components/products/detail/ProductAestheticSection";
 import { ProductViewTracker } from "@/components/products/detail/ProductViewTracker";
 import { productService } from "@/services/product";
 import { getProductDetailContent } from "@/lib/data/product-detail";
@@ -159,10 +160,9 @@ async function resolveProductDetail(
         aestheticDesign: {
           title: resolveProductText({ en: liveDetail.aestheticTitle, fr: liveDetail.aestheticTitleFr, zh: liveDetail.aestheticTitleZh }, locale) || "Aesthetic Design",
           subtitle: resolveProductText({ en: liveDetail.aestheticSubtitle, fr: liveDetail.aestheticSubtitleFr, zh: liveDetail.aestheticSubtitleZh }, locale) || "Modern & Sleek",
-          backgroundImage: liveDetail.aestheticBgImage || liveDetail.coverImageUrl,
-          firstImage: liveDetail.aestheticImage1 || liveDetail.coverImageUrl,
-          secondImage: liveDetail.aestheticImage2 || liveDetail.coverImageUrl,
-          images: [liveDetail.coverImageUrl],
+          backgroundImage: liveDetail.aestheticBgImage || "",
+          firstImage: liveDetail.aestheticImage1 || "",
+          secondImage: liveDetail.aestheticImage2 || "",
         },
         reviews,
         techSpecs,
@@ -204,12 +204,15 @@ export default async function ProductDetailPage({
         <ProductSpecBanner key={banner.id || i} content={banner} productId={content.id} index={i} />
       ))}
 
-      {/* 5. Last Section: Typed Product Technical Specifications Grid Table */}
+      {/* 5. Textured Aesthetic Design: two admin-uploaded photos side by side */}
+      <ProductAestheticSection content={content.aestheticDesign} />
+
+      {/* 6. Typed Product Technical Specifications Grid Table */}
       {content.techSpecs && (
         <ProductTechSpecs content={content.techSpecs} />
       )}
 
-      {/* 6. Additional sections (managed in the admin: Products > a product's "Additional sections" tab) */}
+      {/* 7. Additional sections (managed in the admin: Products > a product's "Additional sections" tab) */}
       {content.customSections.length > 0 && (
         <PageRenderer document={{ schemaVersion: 1, meta: {}, seo: {}, sections: content.customSections }} locale={locale as Locale} />
       )}

@@ -10,6 +10,7 @@ import { ProductKeyFeatures } from '@/components/products/detail/ProductKeyFeatu
 import { ProductStorySplit } from '@/components/products/detail/ProductStorySplit';
 import { ProductSpecBanner } from '@/components/products/detail/ProductSpecBanner';
 import { ProductTechSpecs } from '@/components/products/detail/ProductTechSpecs';
+import { ProductAestheticSection } from '@/components/products/detail/ProductAestheticSection';
 import { PageRenderer } from '@/components/page-builder/renderer/PageRenderer';
 import { resolveProductText } from '@/lib/products/resolve-product-text';
 import type { CreateProductPayload } from '@/services/product';
@@ -78,6 +79,14 @@ export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen
     fullSpecs: (formData.specs || []).map((s) => ({ label: s.specKey, value: s.unit ? `${s.specValue} ${s.unit}` : s.specValue })),
   };
 
+  const aestheticDesign = {
+    title: resolveProductText({ en: formData.aestheticTitle, fr: formData.aestheticTitleFr, zh: formData.aestheticTitleZh }, locale) || 'Aesthetic Design',
+    subtitle: resolveProductText({ en: formData.aestheticSubtitle, fr: formData.aestheticSubtitleFr, zh: formData.aestheticSubtitleZh }, locale) || 'Modern & Sleek',
+    backgroundImage: formData.aestheticBgImage || '',
+    firstImage: formData.aestheticImage1 || '',
+    secondImage: formData.aestheticImage2 || '',
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -118,6 +127,7 @@ export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen
                 {specBanners.map((banner, i) => (
                   <ProductSpecBanner key={banner.id} content={banner} productId="preview" index={i} />
                 ))}
+                <ProductAestheticSection content={aestheticDesign} />
                 <ProductTechSpecs content={techSpecs} />
                 {(formData.customSections?.length ?? 0) > 0 && (
                   <PageRenderer

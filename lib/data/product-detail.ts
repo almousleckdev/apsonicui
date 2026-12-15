@@ -74,8 +74,6 @@ export interface ProductAestheticContent {
   backgroundImage: string;
   firstImage: string;
   secondImage: string;
-  badgeImage?: string;
-  images: string[];
 }
 
 export interface ProductReviewItem {
@@ -150,7 +148,6 @@ export const getProductDetailContent = (id: string): ProductDetailData => {
       backgroundImage: model.image,
       firstImage: model.image,
       secondImage: model.image,
-      images: [model.image],
     },
     reviews: [
       {

@@ -5,7 +5,6 @@ import { SpecBannerEditor } from './SpecBannerEditor';
 import { TechSpecEditor } from './TechSpecEditor';
 import { CategoryItem } from '@/services/category';
 import { CreateProductPayload } from '@/services/product';
-import { FileText, Image as ImageIcon } from 'lucide-react';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import { LanguageTabs, suffixOf, type AdminLang } from '@/components/admin/shared/LanguageTabs';
@@ -41,17 +40,12 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
   onLangChange,
 }) => {
   const { t } = useAdminText();
-  const [activeTab, setActiveTab] = useState<'basic' | 'sections' | 'colors' | 'specs' | 'blocks'>('basic');
+  const [activeTab, setActiveTab] = useState<'basic' | 'hero' | 'colors' | 'banners' | 'aesthetic' | 'specs' | 'blocks'>('basic');
   const [lang, setLang] = useState<AdminLang>('en');
   // Unlike most editors in this app, the Product entity's English field has no "En" suffix
   // (modelName, not modelNameEn) — only French/Chinese get one (modelNameFr/modelNameZh).
   const suffix = lang === 'en' ? '' : suffixOf(lang);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
-  const [specMode, setSpecMode] = useState<'image' | 'table'>(
-    Boolean(formData.aestheticBgImage && (!formData.specs || formData.specs.length === 0))
-      ? 'image'
-      : 'table'
-  );
 
   const handleModelNameChange = (val: string) => {
     setFormData((prev) => {
@@ -78,22 +72,36 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('sections')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer ${activeTab === 'sections' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          onClick={() => setActiveTab('hero')}
+          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'hero' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
-          <T id="products.form.tabs.sections" />
+          <T id="products.form.tabs.hero" />
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('colors')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer ${activeTab === 'colors' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'colors' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.colors" />
         </button>
         <button
           type="button"
+          onClick={() => setActiveTab('banners')}
+          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'banners' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+        >
+          <T id="products.form.tabs.banners" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('aesthetic')}
+          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'aesthetic' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+        >
+          <T id="products.form.tabs.aesthetic" />
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab('specs')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer ${activeTab === 'specs' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'specs' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.specs" />
         </button>
@@ -212,8 +220,8 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
         </div>
       )}
 
-      {/* Tab 2: Detail Section Pictures */}
-      {activeTab === 'sections' && (
+      {/* Tab 2: Hero & Key Features — just the two full-width header pictures */}
+      {activeTab === 'hero' && (
         <div className="space-y-4">
           <SectionImageUpload
             label={<T id="products.form.hero" />}
@@ -228,6 +236,15 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             value={formData.performanceImageUrl}
             onChange={(url) => setFormData({ ...formData, performanceImageUrl: url })}
           />
+        </div>
+      )}
+
+      {/* Tab 3: Color Variant Slider — the heading/description shown above the carousel, plus the variants themselves */}
+      {activeTab === 'colors' && (
+        <div className="space-y-4">
+          <p className="text-2xs text-zinc-500 bg-zinc-50 border border-zinc-200/80 rounded-xl px-3 py-2">
+            <T id="products.form.sliderHint" />
+          </p>
 
           <div>
             <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.storyTitle" /></label>
@@ -258,103 +275,81 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             onChange={(url) => setFormData({ ...formData, storyBackgroundImage: url })}
           />
 
-          <SpecBannerEditor
-            banners={formData.specBanners || []}
-            lang={lang}
-            onChange={(banners) => setFormData({ ...formData, specBanners: banners })}
-          />
+          <div className="border-t border-zinc-200/80 pt-4">
+            <ColorVariantEditor
+              colors={formData.colors || []}
+              onChange={(colors) => setFormData({ ...formData, colors })}
+            />
+          </div>
         </div>
       )}
 
-      {/* Tab 3: Colors & Variants */}
-      {activeTab === 'colors' && (
-        <div>
-          <ColorVariantEditor
-            colors={formData.colors || []}
-            onChange={(colors) => setFormData({ ...formData, colors })}
-          />
-        </div>
+      {/* Tab 4: Spec Banners — the full-width Frame/Rear carrier/Engine style slides */}
+      {activeTab === 'banners' && (
+        <SpecBannerEditor
+          banners={formData.specBanners || []}
+          lang={lang}
+          onChange={(banners) => setFormData({ ...formData, specBanners: banners })}
+        />
       )}
 
-      {/* Tab 4: Tech Specs (Mutually Exclusive: Spec Sheet Image OR Structured Table) */}
-      {activeTab === 'specs' && (
-        <div className="space-y-6">
-          <div className="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-4 space-y-3">
-            <label className="block text-zinc-900 font-bold text-xs"><T id="products.form.specMode" /></label>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setSpecMode('image');
-                  setFormData((prev) => ({ ...prev, specs: [] }));
-                }}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  specMode === 'image'
-                    ? 'bg-brand-green text-white shadow-sm'
-                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
-                }`}
-              >
-                <ImageIcon className="w-4 h-4" />
-                <span><T id="products.form.specImage" /></span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSpecMode('table');
-                  setFormData((prev) => ({ ...prev, aestheticBgImage: '' }));
-                }}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  specMode === 'table'
-                    ? 'bg-brand-green text-white shadow-sm'
-                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
-                }`}
-              >
-                <FileText className="w-4 h-4" />
-                <span><T id="products.form.specTable" /></span>
-              </button>
-            </div>
-            <p className="text-2xs text-zinc-500">
-              <T id="products.form.specHint" />
-            </p>
+      {/* Tab 5: Aesthetic Design — its own section, two photos side by side, independent of Technical Specs */}
+      {activeTab === 'aesthetic' && (
+        <div className="space-y-4">
+          <p className="text-2xs text-zinc-500 bg-zinc-50 border border-zinc-200/80 rounded-xl px-3 py-2">
+            <T id="products.form.aestheticHint" />
+          </p>
+
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.aestheticTitle" /></label>
+            <input
+              type="text"
+              value={(formData[`aestheticTitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+              onChange={(e) => setFormData({ ...formData, [`aestheticTitle${suffix}`]: e.target.value })}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.aestheticSubtitle" /></label>
+            <input
+              type="text"
+              value={(formData[`aestheticSubtitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+              onChange={(e) => setFormData({ ...formData, [`aestheticSubtitle${suffix}`]: e.target.value })}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
           </div>
 
-          {specMode === 'image' ? (
-            <>
-              <div>
-                <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.aestheticTitle" /></label>
-                <input
-                  type="text"
-                  value={(formData[`aestheticTitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
-                  onChange={(e) => setFormData({ ...formData, [`aestheticTitle${suffix}`]: e.target.value })}
-                  className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.aestheticSubtitle" /></label>
-                <input
-                  type="text"
-                  value={(formData[`aestheticSubtitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
-                  onChange={(e) => setFormData({ ...formData, [`aestheticSubtitle${suffix}`]: e.target.value })}
-                  className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
-                />
-              </div>
-              <SectionImageUpload
-                label={<T id="products.form.specImageLabel" />}
-                description={<T id="products.form.specImageHint" />}
-                value={formData.aestheticBgImage || ''}
-                onChange={(url) => setFormData({ ...formData, aestheticBgImage: url, specs: [] })}
-              />
-            </>
-          ) : (
-            <TechSpecEditor
-              specs={formData.specs || []}
-              onChange={(specs) => setFormData({ ...formData, specs, aestheticBgImage: '' })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <SectionImageUpload
+              label={<T id="products.form.aestheticImage1" />}
+              value={formData.aestheticImage1 || ''}
+              onChange={(url) => setFormData({ ...formData, aestheticImage1: url })}
             />
-          )}
+            <SectionImageUpload
+              label={<T id="products.form.aestheticImage2" />}
+              value={formData.aestheticImage2 || ''}
+              onChange={(url) => setFormData({ ...formData, aestheticImage2: url })}
+            />
+          </div>
+
+          <SectionImageUpload
+            label={<T id="products.form.aestheticBackground" />}
+            description={<T id="products.form.aestheticBackgroundHint" />}
+            value={formData.aestheticBgImage || ''}
+            onChange={(url) => setFormData({ ...formData, aestheticBgImage: url })}
+          />
         </div>
       )}
 
-      {/* Tab 5: Additional sections, from the same library as /admin/pages */}
+      {/* Tab 6: Technical Specs — the numbered specs table, independent of Aesthetic Design */}
+      {activeTab === 'specs' && (
+        <TechSpecEditor
+          specs={formData.specs || []}
+          onChange={(specs) => setFormData({ ...formData, specs })}
+        />
+      )}
+
+      {/* Tab 7: Additional sections, from the same library as /admin/pages */}
       {activeTab === 'blocks' && (
         <EmbeddedSectionsEditor
           sections={formData.customSections ?? []}
