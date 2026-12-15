@@ -140,7 +140,7 @@ export const VideoHero: React.FC<VideoHeroProps> = ({
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.8 }}
-          className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-4 uppercase drop-shadow-md"
+          className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-4 drop-shadow-md"
         >
           {currentTitle}
         </motion.h1>

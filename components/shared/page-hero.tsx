@@ -34,10 +34,10 @@ export const PageHero: React.FC<PageHeroProps> = ({
           alt={title}
           fill
           sizes="100vw"
-          className="object-cover opacity-20 grayscale brightness-75 scale-105"
+          className="object-cover opacity-60 scale-105"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/70 via-zinc-950/40 to-zinc-950" />
+        <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/55 via-zinc-950/25 to-zinc-950/75" />
       </div>
 
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center w-full">
@@ -49,10 +49,10 @@ export const PageHero: React.FC<PageHeroProps> = ({
         >
           <div className="mb-6 h-1 w-12 rounded bg-brand-green" />
 
-          <h1 className="mb-6 text-4xl sm:text-7xl font-black tracking-tight text-white uppercase drop-shadow-2xl">
+          <h1 className="mb-6 text-4xl sm:text-6xl font-black tracking-tight text-white drop-shadow-2xl">
             {title} <br />
             {highlight && (
-              <span className="text-zinc-400 font-bold text-3xl sm:text-5xl tracking-normal normal-case block mt-2">
+              <span className="text-zinc-400 font-bold text-2xl sm:text-4xl tracking-normal block mt-2">
                 {highlight}
               </span>
             )}

@@ -58,7 +58,7 @@ export function Hero({ section, ctx }: SectionProps) {
 
       <div className={cn('mx-auto flex w-full max-w-[1360px] flex-col px-4 py-24 sm:px-6 lg:px-8', ALIGN[align], VERTICAL[vertical])}>
         {eyebrow && <span className={cn('mb-3 text-xs font-extrabold uppercase tracking-[0.25em]', eyebrowStyle.className)} style={eyebrowStyle.style}>{eyebrow}</span>}
-        {heading && <h1 className={cn('max-w-3xl text-4xl font-black uppercase tracking-tight drop-shadow-md text-balance sm:text-5xl md:text-6xl', headingStyle.className)} style={headingStyle.style}>{heading}</h1>}
+        {heading && <h1 className={cn('max-w-3xl text-4xl font-black tracking-tight drop-shadow-md text-balance sm:text-5xl md:text-6xl', headingStyle.className)} style={headingStyle.style}>{heading}</h1>}
         {sub && <p className={cn('mt-5 max-w-2xl text-lg font-medium opacity-90 sm:text-xl', subStyle.className)} style={subStyle.style}>{sub}</p>}
         <Buttons items={ctas} section={section} ctx={ctx} onImage className={cn('mt-8', align === 'center' && 'justify-center', align === 'right' && 'justify-end')} />
       </div>
