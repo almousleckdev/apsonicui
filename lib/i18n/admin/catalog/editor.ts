@@ -217,4 +217,11 @@ export const editor = {
     filled: ['{count, plural, one {# field} other {# fields}} copied from {language}. Now translate them.', '已从{language}复制 {count} 个字段，请开始翻译。'],
     nothingToCopy: ['Nothing to copy: every field already has text in {target}, or {language} is empty.', '没有可复制的内容：{target}中的字段都已填写，或{language}为空。'],
   },
+  pageSections: {
+    title: ['{count, plural, one {# section} other {# sections}}', '{count} 个区块'],
+    add: ['Add section', '添加区块'],
+    empty: ['No extra sections yet. Add one from the same library used in Pages — text and image, gallery, video, stats, and more.', '暂无额外区块。可从与“页面”相同的区块库中添加：图文、图库、视频、数据统计等。'],
+    atEnd: ['at the end', '末尾'],
+    hidden: ['Hidden', '已隐藏'],
+  },
 } as const satisfies CatalogNode;

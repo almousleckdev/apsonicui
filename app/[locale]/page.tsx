@@ -9,6 +9,8 @@ import { newsService } from "@/services/news";
 import { homepageService } from "@/services/homepage-service";
 import { serviceLocationService } from "@/services/service-location-service";
 import { locales } from "@/lib/i18n/locales";
+import { PageRenderer } from "@/components/page-builder/renderer/PageRenderer";
+import type { Locale } from "@/lib/page-builder/types";
 
 const HOME_NEWS_LIMIT = 3;
 
@@ -60,6 +62,11 @@ export default async function Home({ params }: PageProps) {
       <ScrollReveal variant="fadeUp" delay={0.1}>
         <NewsSection news={news} limit={HOME_NEWS_LIMIT} />
       </ScrollReveal>
+
+      {/* 7. Additional sections (managed in the admin: Home Page > Additional sections) */}
+      {config.customSections.length > 0 && (
+        <PageRenderer document={{ schemaVersion: 1, meta: {}, seo: {}, sections: config.customSections }} locale={locale as Locale} />
+      )}
     </main>
   );
 }

@@ -8,6 +8,7 @@ import { serviceLocationService } from "@/services/service-location-service";
 import { categoryService, type CategoryItem } from "@/services/category";
 import { resolveFaq } from "@/lib/service-page/faq";
 import { resolveFeatureCards } from "@/lib/service-page/feature-cards";
+import { PageRenderer } from "@/components/page-builder/renderer/PageRenderer";
 import { PageHero } from "@/components/shared/page-hero";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { Phone, Mail, MapPin, ExternalLink, HelpCircle, ArrowRight } from "lucide-react";
@@ -231,6 +232,11 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
           <FaqAccordion items={faqs} />
         </ScrollReveal>
       </section>
+
+      {/* 5. Additional sections (managed in the admin: Service Page > Additional sections) */}
+      {config.customSections.length > 0 && (
+        <PageRenderer document={{ schemaVersion: 1, meta: {}, seo: {}, sections: config.customSections }} locale={localeOf(locale)} />
+      )}
 
     </main>
   );

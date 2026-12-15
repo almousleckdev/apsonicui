@@ -9,6 +9,7 @@ import { HeroSectionEditor } from '@/components/admin/service-page/HeroSectionEd
 import { FeatureCardsEditor } from '@/components/admin/service-page/FeatureCardsEditor';
 import { FaqEditor } from '@/components/admin/service-page/FaqEditor';
 import { CategoryContentEditor } from '@/components/admin/service-page/CategoryContentEditor';
+import { EmbeddedSectionsEditor } from '@/components/page-builder/editor/EmbeddedSectionsEditor';
 import { useToast } from '@/components/ui/Toast';
 import { servicePageService } from '@/services/service-page-service';
 import { ServicePageConfig, DEFAULT_SERVICE_PAGE_CONFIG } from '@/lib/types/service-page';
@@ -105,6 +106,11 @@ export default function AdminServicePage() {
         <FaqEditor faqs={config.faqs} onChange={(faqs) => setConfig({ ...config, faqs })} />
 
         <CategoryContentEditor categoryContent={config.categoryContent} onChange={(categoryContent) => setConfig({ ...config, categoryContent })} />
+
+        <EmbeddedSectionsEditor
+          sections={config.customSections}
+          onChange={(customSections) => setConfig({ ...config, customSections })}
+        />
 
         <ActionModal
           isOpen={showResetModal}

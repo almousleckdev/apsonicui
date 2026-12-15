@@ -1,3 +1,5 @@
+import type { PageSection } from '@/lib/page-builder/types';
+
 export interface HomeHeroConfig {
   taglineZh?: string;
   taglineEn?: string;
@@ -70,6 +72,8 @@ export interface HomePageConfig {
   categories: HomeCategoryItem[];
   testimonials: HomeTestimonialItem[];
   visibility: HomePageSectionVisibility;
+  /** Free-form page-builder sections, rendered after the fixed sections above. Same library as /admin/pages. */
+  customSections: PageSection[];
 }
 
 export const DEFAULT_HOMEPAGE_CONFIG: HomePageConfig = {
@@ -151,4 +155,5 @@ export const DEFAULT_HOMEPAGE_CONFIG: HomePageConfig = {
     showVoices: true,
     showNews: true,
   },
+  customSections: [],
 };

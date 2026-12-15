@@ -8,6 +8,7 @@ import { HeroSectionEditor } from '@/components/admin/homepage/HeroSectionEditor
 import { FeaturedModelsEditor } from '@/components/admin/homepage/FeaturedModelsEditor';
 import { LineupCategoriesEditor } from '@/components/admin/homepage/LineupCategoriesEditor';
 import { TestimonialsEditor } from '@/components/admin/homepage/TestimonialsEditor';
+import { EmbeddedSectionsEditor } from '@/components/page-builder/editor/EmbeddedSectionsEditor';
 import { HomePagePreviewModal } from '@/components/admin/homepage/HomePagePreviewModal';
 import { useToast } from '@/components/ui/Toast';
 import { validateTestimonials } from '@/lib/homepage/testimonials';
@@ -137,6 +138,12 @@ export default function AdminHomePage() {
           onVisibleChange={(showVoices) => setConfig((current) => ({ ...current, visibility: { ...current.visibility, showVoices } }))}
           errors={testimonialErrors}
           showErrors={showTestimonialErrors}
+        />
+
+        {/* 5. Additional sections, from the same library as /admin/pages */}
+        <EmbeddedSectionsEditor
+          sections={config.customSections}
+          onChange={(customSections) => setConfig((current) => ({ ...current, customSections }))}
         />
 
         <HomePagePreviewModal
