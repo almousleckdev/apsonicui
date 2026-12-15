@@ -4,16 +4,23 @@ import { ProductSpecBannerPayload } from '@/services/product';
 import { SectionImageUpload } from './SectionImageUpload';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
+import { suffixOf, type AdminLang } from '@/components/admin/shared/LanguageTabs';
 
 interface SpecBannerEditorProps {
   banners: ProductSpecBannerPayload[];
   onChange: (banners: ProductSpecBannerPayload[]) => void;
+  /** The whole product form shares one language toggle; this banner editor just reads it. */
+  lang: AdminLang;
 }
 
 export const SpecBannerEditor: React.FC<SpecBannerEditorProps> = ({
   banners,
   onChange,
+  lang,
 }) => {
+  // Unlike most editors in this app, the Product entity's English field has no "En" suffix
+  // (title, not titleEn) — only French/Chinese get one (titleFr/titleZh).
+  const suffix = lang === 'en' ? '' : suffixOf(lang);
   const { t } = useAdminText();
   const addBanner = () => {
     onChange([
@@ -62,18 +69,26 @@ export const SpecBannerEditor: React.FC<SpecBannerEditorProps> = ({
 
       {banners.map((b, i) => (
         <div key={i} className="border border-zinc-200/80 rounded-2xl p-4 bg-zinc-50/50 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <input
               type="text"
-              value={b.title}
-              onChange={(e) => updateBanner(i, 'title', e.target.value)}
+              value={(b[`title${suffix}` as keyof ProductSpecBannerPayload] as string | undefined) || ''}
+              onChange={(e) => updateBanner(i, `title${suffix}` as keyof ProductSpecBannerPayload, e.target.value as ProductSpecBannerPayload[keyof ProductSpecBannerPayload])}
               placeholder={t('products.banner.sectionTitle')}
-              className="px-3 py-1.5 border border-zinc-200 rounded-xl bg-white text-xs font-bold w-1/2"
+              className="px-3 py-1.5 border border-zinc-200 rounded-xl bg-white text-xs font-bold flex-1"
             />
-            <button type="button" onClick={() => removeBanner(i)} aria-label={t('products.banner.remove')} title={t('products.banner.remove')} className="text-red-500 hover:text-red-700 p-1.5 cursor-pointer">
+            <button type="button" onClick={() => removeBanner(i)} aria-label={t('products.banner.remove')} title={t('products.banner.remove')} className="text-red-500 hover:text-red-700 p-1.5 cursor-pointer shrink-0">
               <Trash2 className="w-4 h-4" />
             </button>
           </div>
+
+          <textarea
+            value={(b[`description${suffix}` as keyof ProductSpecBannerPayload] as string | undefined) || ''}
+            onChange={(e) => updateBanner(i, `description${suffix}` as keyof ProductSpecBannerPayload, e.target.value as ProductSpecBannerPayload[keyof ProductSpecBannerPayload])}
+            placeholder={t('products.banner.description')}
+            rows={2}
+            className="w-full px-3 py-1.5 border border-zinc-200 rounded-xl bg-white text-xs"
+          />
 
           <SectionImageUpload
             label={<T id="products.banner.picture" />}
