@@ -34,6 +34,7 @@ export const FaqEditor: React.FC<FaqEditorProps> = ({ faqs, onChange }) => {
     <CollapsibleCard
       title={<T id="servicePage.faq.title" />}
       summary={t('servicePage.faq.item', { number: faqs.length })}
+      defaultOpen={false}
       actions={
         <div className="flex items-center gap-2">
           <LanguageTabs value={lang} onChange={setLang} />

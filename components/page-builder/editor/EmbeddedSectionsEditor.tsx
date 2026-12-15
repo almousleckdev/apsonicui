@@ -85,6 +85,12 @@ export function EmbeddedSectionsEditor({ sections, onChange }: Props) {
         </div>
       </div>
 
+      {adding && (
+        <div className="relative h-[420px] border-b border-zinc-200/80">
+          <AddSectionPanel definitions={definitions} positionLabel={t('pageSections.atEnd')} onPick={(type) => insertAt(type, sections.length)} onClose={() => setAdding(false)} />
+        </div>
+      )}
+
       {sections.length === 0 ? (
         <p className="p-4 text-2xs text-zinc-400"><T id="pageSections.empty" /></p>
       ) : (
@@ -127,16 +133,6 @@ export function EmbeddedSectionsEditor({ sections, onChange }: Props) {
         </div>
       )}
 
-      {adding && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4" onClick={() => setAdding(false)}>
-          <div
-            className="relative h-[75vh] max-h-[640px] w-[480px] max-w-full overflow-hidden rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <AddSectionPanel definitions={definitions} positionLabel={t('pageSections.atEnd')} onPick={(type) => insertAt(type, sections.length)} onClose={() => setAdding(false)} />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
