@@ -1,12 +1,12 @@
 // Service Support business logic hook
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { STORES, filterStores } from '@/lib/data/stores';
+import { filterStores } from '@/lib/data/stores';
 import type { Store, StoreFilter } from '@/lib/types/store';
 import type { StoreQueryType } from '@/components/service/StoreQueryPanel';
 import { getUserLocation, calculateDistance, reverseGeocode, type Coordinates, type Address } from '@/lib/utils/geolocation';
 import { findApsonicCountry } from '@/lib/data/apsonic-countries';
 
-export const useServiceSupport = () => {
+export const useServiceSupport = (stores: Store[]) => {
   const [queryType, setQueryType] = useState<StoreQueryType | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStore, setSelectedStore] = useState<Store | undefined>();
@@ -74,24 +74,24 @@ export const useServiceSupport = () => {
       country: selectedCountry || undefined,
     };
     
-    let stores = filterStores(STORES, filter);
+    let filtered = filterStores(stores, filter);
 
     if (queryType === 'nearby' && userLocation) {
-      stores = stores
+      filtered = filtered
         .map((store) => ({
           ...store,
           distance: calculateDistance(userLocation, store.coordinates),
         }))
         .sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
 
-      const closestStore = stores[0];
+      const closestStore = filtered[0];
       if (closestStore && closestStore.distance && closestStore.distance > 100) {
-        stores = [closestStore];
+        filtered = [closestStore];
       }
     }
 
-    return stores;
-  }, [queryType, searchTerm, selectedCountry, userLocation]);
+    return filtered;
+  }, [stores, queryType, searchTerm, selectedCountry, userLocation]);
 
   // How long the typing must pause before the map reacts, so it does not fly after every key press.
   const TYPING_PAUSE_MS = 450;
@@ -123,7 +123,7 @@ export const useServiceSupport = () => {
 
     // Otherwise a store detail (a city, a shop name) leads to its country.
     if (!country) {
-      const store = STORES.find(
+      const store = stores.find(
         (s) =>
           s.name.toLowerCase().includes(query) ||
           s.address.toLowerCase().includes(query) ||

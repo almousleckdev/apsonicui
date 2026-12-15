@@ -37,8 +37,8 @@ export function hasCoordinates(location: ServiceLocation): location is ServiceLo
   return typeof location.lat === 'number' && typeof location.lng === 'number';
 }
 
-export function locationsForHomepage(locations: ServiceLocation[]): ServiceLocation[] {
-  return locations.filter((l) => l.active && resolvedShowOnHomepage(l) && hasCoordinates(l));
+export function locationsForHomepage(locations: ServiceLocation[]): (ServiceLocation & { lat: number; lng: number })[] {
+  return locations.filter((l): l is ServiceLocation & { lat: number; lng: number } => l.active && resolvedShowOnHomepage(l) && hasCoordinates(l));
 }
 
 export function toStore(location: ServiceLocation & { lat: number; lng: number }): Store {

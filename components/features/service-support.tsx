@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useLocale } from "next-intl";
 import { StoreQueryPanel } from "../service/StoreQueryPanel";
@@ -9,6 +9,8 @@ import { useServiceSupport } from "@/hooks/useServiceSupport";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { locationsForHomepage, toStore } from "@/lib/service-location/location";
+import type { ServiceLocation } from "@/lib/types/service-location";
 
 // mapbox-gl (~200KB+ gzipped, plus its CSS) is pulled in only when this section actually mounts a map, instead of
 // being bundled into every page that renders ServiceSupport (the homepage).
@@ -22,10 +24,12 @@ const LARGE_VIEWPORT_QUERY = "(min-width: 1024px)";
 
 interface ServiceSupportProps {
   className?: string;
+  initialLocations: ServiceLocation[];
 }
 
-export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className }) => {
+export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className, initialLocations }) => {
   const locale = useLocale();
+  const stores = useMemo(() => locationsForHomepage(initialLocations).map(toStore), [initialLocations]);
   const {
     queryType,
     setQueryType,
@@ -40,7 +44,7 @@ export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className }) => 
     filteredStores,
     handleSearchChange,
     handleCountrySelect,
-  } = useServiceSupport();
+  } = useServiceSupport(stores);
 
   // Only one map instance is ever mounted at a time: CSS `hidden` doesn't
   // unmount the other copy, so rendering both unconditionally used to create

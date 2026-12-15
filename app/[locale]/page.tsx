@@ -7,6 +7,7 @@ import { NewsSection } from "@/components/features/news-section";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { newsService } from "@/services/news";
 import { homepageService } from "@/services/homepage-service";
+import { serviceLocationService } from "@/services/service-location-service";
 import { locales } from "@/lib/i18n/locales";
 
 const HOME_NEWS_LIMIT = 3;
@@ -22,9 +23,10 @@ interface PageProps {
 export default async function Home({ params }: PageProps) {
   const { locale } = await params;
   
-  const [news, config] = await Promise.all([
+  const [news, config, locations] = await Promise.all([
     newsService.getNews(locale, undefined, HOME_NEWS_LIMIT),
     homepageService.getHomepageConfig(),
+    serviceLocationService.getServiceLocations(),
   ]);
 
   return (
@@ -44,7 +46,7 @@ export default async function Home({ params }: PageProps) {
 
       {/* 4. Interactive Locator */}
       <ScrollReveal variant="fadeUp" delay={0.1}>
-        <ServiceSupport />
+        <ServiceSupport initialLocations={locations} />
       </ScrollReveal>
 
       {/* 5. Client Testimonials (managed in the admin: Home Page > Testimonials) */}
