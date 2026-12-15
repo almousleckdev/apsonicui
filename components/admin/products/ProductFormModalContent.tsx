@@ -18,6 +18,8 @@ interface ProductFormContentProps {
   isEditing: boolean;
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
+  /** Lets the page that owns the Preview modal show the same language tab the admin is currently editing. */
+  onLangChange?: (lang: AdminLang) => void;
 }
 
 const slugify = (text: string) => {
@@ -36,6 +38,7 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
   categories,
   isEditing,
   onSubmit,
+  onLangChange,
 }) => {
   const { t } = useAdminText();
   const [activeTab, setActiveTab] = useState<'basic' | 'sections' | 'colors' | 'specs' | 'blocks'>('basic');
@@ -102,7 +105,13 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
           <T id="products.form.tabs.blocks" />
         </button>
       </div>
-        <LanguageTabs value={lang} onChange={setLang} />
+        <LanguageTabs
+          value={lang}
+          onChange={(l) => {
+            setLang(l);
+            onLangChange?.(l);
+          }}
+        />
       </div>
 
       {/* Tab 1: Basic Info */}

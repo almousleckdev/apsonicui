@@ -20,14 +20,17 @@ interface ProductPreviewModalProps {
   onClose: () => void;
   /** The in-progress (not yet saved) product form state — previewed exactly as a visitor would see it if saved now. */
   formData: CreateProductPayload;
+  /** The language tab the admin currently has open in the form — the preview shows that language's text, not the admin route's own URL locale. */
+  previewLocale?: Locale;
 }
 
 /**
  * Renders the same client components the public product page uses, fed with the admin's current unsaved form
  * state, so "Preview" shows the real page layout instead of a static mockup — same pattern as HomePagePreviewModal.
  */
-export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen, onClose, formData }) => {
-  const locale = useLocale();
+export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen, onClose, formData, previewLocale }) => {
+  const urlLocale = useLocale();
+  const locale = previewLocale ?? urlLocale;
 
   const modelName = resolveProductText({ en: formData.modelName, fr: formData.modelNameFr, zh: formData.modelNameZh }, locale);
 

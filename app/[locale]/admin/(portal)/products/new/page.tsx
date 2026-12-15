@@ -12,6 +12,7 @@ import { Eye, Save } from 'lucide-react';
 import { getErrorMessage } from '@/lib/utils/errors';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
+import type { AdminLang } from '@/components/admin/shared/LanguageTabs';
 
 const INITIAL_FORM: CreateProductPayload = {
   modelName: '',
@@ -39,6 +40,7 @@ export default function AdminNewProductPage() {
   const [formData, setFormData] = useState<CreateProductPayload>(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [previewLang, setPreviewLang] = useState<AdminLang>('en');
 
   useEffect(() => {
     categoryService.getAdminCategories().then((cats) => {
@@ -106,11 +108,17 @@ export default function AdminNewProductPage() {
             isEditing={false}
             onSubmit={handleSubmit}
             onCancel={() => router.push('/admin/products')}
+            onLangChange={setPreviewLang}
           />
         </div>
       </div>
 
-      <ProductPreviewModal isOpen={showPreview} onClose={() => setShowPreview(false)} formData={formData} />
+      <ProductPreviewModal
+        isOpen={showPreview}
+        onClose={() => setShowPreview(false)}
+        formData={formData}
+        previewLocale={previewLang}
+      />
     </>
   );
 }

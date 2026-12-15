@@ -12,6 +12,7 @@ import { Eye, Loader2, Save } from 'lucide-react';
 import { getErrorMessage } from '@/lib/utils/errors';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
+import type { AdminLang } from '@/components/admin/shared/LanguageTabs';
 
 export default function AdminEditProductPage() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export default function AdminEditProductPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [previewLang, setPreviewLang] = useState<AdminLang>('en');
 
   // The form edits a non-null payload; this page holds null until the product has loaded. Ignore updates until then.
   const updateFormData: React.Dispatch<React.SetStateAction<CreateProductPayload>> = (action) => {
@@ -120,12 +122,20 @@ export default function AdminEditProductPage() {
               isEditing={true}
               onSubmit={handleSubmit}
               onCancel={() => router.push('/admin/products')}
+              onLangChange={setPreviewLang}
             />
           )}
         </div>
       </div>
 
-      {formData && <ProductPreviewModal isOpen={showPreview} onClose={() => setShowPreview(false)} formData={formData} />}
+      {formData && (
+        <ProductPreviewModal
+          isOpen={showPreview}
+          onClose={() => setShowPreview(false)}
+          formData={formData}
+          previewLocale={previewLang}
+        />
+      )}
     </>
   );
 }
