@@ -223,5 +223,6 @@ export const editor = {
     empty: ['No extra sections yet. Add one from the same library used in Pages — text and image, gallery, video, stats, and more.', '暂无额外区块。可从与“页面”相同的区块库中添加：图文、图库、视频、数据统计等。'],
     atEnd: ['at the end', '末尾'],
     hidden: ['Hidden', '已隐藏'],
+    reorder: ['Drag to reorder', '拖动以重新排序'],
   },
 } as const satisfies CatalogNode;

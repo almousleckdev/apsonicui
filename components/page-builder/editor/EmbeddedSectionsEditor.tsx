@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, Copy, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { Plus, Trash2, Copy, Eye, EyeOff, GripVertical } from 'lucide-react';
 import { T, TServer } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import { LanguageTabs, type AdminLang } from '@/components/admin/shared/LanguageTabs';
@@ -18,9 +21,9 @@ interface Props {
 }
 
 /**
- * A lighter-weight version of the full page editor (no drag-and-drop canvas, no live preview) for adding a free-form
- * list of page-builder sections to another admin screen's own config. Reuses the same section library and field
- * editors as /admin/pages, so a section looks and edits the same wherever it appears.
+ * A lighter-weight version of the full page editor (no live canvas preview) for adding a free-form list of
+ * page-builder sections to another admin screen's own config. Reuses the same section library, drag-to-reorder and
+ * field editors as /admin/pages, so a section looks and edits the same wherever it appears.
  */
 export function EmbeddedSectionsEditor({ sections, onChange }: Props) {
   const { t } = useAdminText();
@@ -34,6 +37,19 @@ export function EmbeddedSectionsEditor({ sections, onChange }: Props) {
 
   const selectedIndex = sections.findIndex((s) => s.id === selectedId);
   const selected = selectedIndex >= 0 ? sections[selectedIndex] : null;
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const onDragEnd = (e: DragEndEvent) => {
+    const { active, over } = e;
+    if (!over || active.id === over.id) return;
+    const from = sections.findIndex((s) => s.id === active.id);
+    const to = sections.findIndex((s) => s.id === over.id);
+    if (from >= 0 && to >= 0) edit((d) => moveSection(d, from, to));
+  };
 
   const insertAt = (type: string, index: number) => {
     const definition = byType.get(type);
@@ -56,7 +72,7 @@ export function EmbeddedSectionsEditor({ sections, onChange }: Props) {
   };
 
   return (
-    <div className={`relative rounded-2xl border border-zinc-200/80 ${adding ? 'min-h-[80vh]' : ''}`}>
+    <div className="relative rounded-2xl border border-zinc-200/80">
       <div className="flex items-center justify-between border-b border-zinc-200/80 bg-zinc-50/50 px-4 py-3">
         <span className="text-2xs font-extrabold uppercase tracking-widest text-zinc-400">
           {t('pageSections.title', { count: sections.length })}
@@ -72,37 +88,27 @@ export function EmbeddedSectionsEditor({ sections, onChange }: Props) {
       {sections.length === 0 ? (
         <p className="p-4 text-2xs text-zinc-400"><T id="pageSections.empty" /></p>
       ) : (
-        <ul className="divide-y divide-zinc-100">
-          {sections.map((section, index) => {
-            const def = byType.get(section.type);
-            return (
-              <li key={section.id}>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedId(section.id)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedId(section.id); } }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50 cursor-pointer ${selectedId === section.id ? 'bg-brand-green/5' : ''}`}
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-green/10 text-brand-green">
-                    <SectionIcon type={section.type} className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-bold text-zinc-800 truncate"><TServer text={def?.label ?? section.type} /></span>
-                    {section.hidden && <span className="text-2xs text-amber-600 font-bold"><T id="pageSections.hidden" /></span>}
-                  </span>
-                  <span className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                    <IconBtn onClick={() => edit((d) => moveSection(d, index, index - 1))} disabled={index === 0}><ArrowUp className="w-3.5 h-3.5" /></IconBtn>
-                    <IconBtn onClick={() => edit((d) => moveSection(d, index, index + 1))} disabled={index === sections.length - 1}><ArrowDown className="w-3.5 h-3.5" /></IconBtn>
-                    <IconBtn onClick={() => edit((d) => setHidden(d, section.id, !section.hidden))}>{section.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</IconBtn>
-                    <IconBtn onClick={() => duplicate(section.id)}><Copy className="w-3.5 h-3.5" /></IconBtn>
-                    <IconBtn danger onClick={() => remove(section.id)}><Trash2 className="w-3.5 h-3.5" /></IconBtn>
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext items={sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
+            <ul className="divide-y divide-zinc-100">
+              {sections.map((section) => {
+                const def = byType.get(section.type);
+                return (
+                  <SortableRow
+                    key={section.id}
+                    section={section}
+                    label={def?.label ?? section.type}
+                    selected={selectedId === section.id}
+                    onSelect={() => setSelectedId(section.id)}
+                    onToggleHidden={() => edit((d) => setHidden(d, section.id, !section.hidden))}
+                    onDuplicate={() => duplicate(section.id)}
+                    onDelete={() => remove(section.id)}
+                  />
+                );
+              })}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
 
       {selected && (
@@ -122,9 +128,61 @@ export function EmbeddedSectionsEditor({ sections, onChange }: Props) {
       )}
 
       {adding && (
-        <AddSectionPanel definitions={definitions} positionLabel={t('pageSections.atEnd')} onPick={(type) => insertAt(type, sections.length)} onClose={() => setAdding(false)} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4" onClick={() => setAdding(false)}>
+          <div
+            className="relative h-[75vh] max-h-[640px] w-[480px] max-w-full overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <AddSectionPanel definitions={definitions} positionLabel={t('pageSections.atEnd')} onPick={(type) => insertAt(type, sections.length)} onClose={() => setAdding(false)} />
+          </div>
+        </div>
       )}
     </div>
+  );
+}
+
+function SortableRow({ section, label, selected, onSelect, onToggleHidden, onDuplicate, onDelete }: {
+  section: PageSection;
+  label: string;
+  selected: boolean;
+  onSelect: () => void;
+  onToggleHidden: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useAdminText();
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: section.id });
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`flex items-center gap-1 px-2 ${selected ? 'bg-brand-green/5' : ''} ${isDragging ? 'z-10 relative opacity-70 shadow-lg' : ''}`}
+    >
+      <button
+        type="button"
+        aria-label={t('pageSections.reorder')}
+        {...attributes}
+        {...listeners}
+        className="shrink-0 cursor-grab touch-none rounded-md p-1.5 text-zinc-300 hover:text-zinc-600 active:cursor-grabbing"
+      >
+        <GripVertical className="w-4 h-4" />
+      </button>
+      <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left cursor-pointer">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-green/10 text-brand-green">
+          <SectionIcon type={section.type} className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold text-zinc-800 truncate"><TServer text={label} /></span>
+          {section.hidden && <span className="text-2xs text-amber-600 font-bold"><T id="pageSections.hidden" /></span>}
+        </span>
+      </button>
+      <span className="flex items-center gap-0.5 shrink-0">
+        <IconBtn onClick={onToggleHidden}>{section.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</IconBtn>
+        <IconBtn onClick={onDuplicate}><Copy className="w-3.5 h-3.5" /></IconBtn>
+        <IconBtn danger onClick={onDelete}><Trash2 className="w-3.5 h-3.5" /></IconBtn>
+      </span>
+    </li>
   );
 }
 
