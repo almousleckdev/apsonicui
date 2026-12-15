@@ -67,7 +67,7 @@ export interface ResolvedFeatureCard {
  * category was deleted or deactivated since the card was created.
  */
 export function resolveFeatureCards(cards: ServiceFeatureCard[], categories: CategoryItem[], locale: string): ResolvedFeatureCard[] {
-  const byId = new Map(categories.filter((c) => c.active).map((c) => [c.id, c]));
+  const byId = new Map(categories.filter(isServiceCategory).map((c) => [c.id, c]));
   const resolved: ResolvedFeatureCard[] = [];
   for (const card of cards) {
     const category = byId.get(card.categoryId);

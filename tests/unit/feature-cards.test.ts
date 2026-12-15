@@ -49,6 +49,14 @@ describe('resolveFeatureCards', () => {
     const inactive = { id: 'c3', categoryId: 9, descriptionEn: 'd', ctaTextEn: 'View' };
     expect(resolveFeatureCards([missing, inactive], categories, 'en')).toEqual([]);
   });
+
+  it('drops a card whose category is active but was moved out of service scope (e.g. to atv)', () => {
+    const outOfScope: CategoryItem[] = [
+      { id: 11, slug: 'quad', nameEn: 'Quad', parentType: 'atv', brand: 'apsonic', displayOrder: 0, active: true },
+    ];
+    const card = { id: 'c4', categoryId: 11, descriptionEn: 'd', ctaTextEn: 'View' };
+    expect(resolveFeatureCards([card], outOfScope, 'en')).toEqual([]);
+  });
 });
 
 describe('isServiceCategory', () => {

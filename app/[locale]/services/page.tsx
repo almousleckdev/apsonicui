@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { servicePageService } from "@/services/service-page-service";
 import { serviceLocationService } from "@/services/service-location-service";
-import { categoryService } from "@/services/category";
+import { categoryService, type CategoryItem } from "@/services/category";
 import { resolveFaq } from "@/lib/service-page/faq";
 import { resolveFeatureCards } from "@/lib/service-page/feature-cards";
 import { PageHero } from "@/components/shared/page-hero";
@@ -50,7 +50,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
   const [config, locations, categories] = await Promise.all([
     servicePageService.getServicePageConfig(),
     serviceLocationService.getServiceLocations(),
-    categoryService.getPublicCategories(),
+    categoryService.getPublicCategories().catch(() => [] as CategoryItem[]),
   ]);
 
   const hero = {
