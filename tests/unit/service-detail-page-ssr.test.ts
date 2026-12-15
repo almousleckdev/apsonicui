@@ -25,8 +25,8 @@ const messages = {
 };
 
 /**
- * A category list that is empty on day one (nothing migrated yet) or because the category fetch
- * failed must render a calm empty state, not throw while reading properties off `data[undefined]`.
+ * A category with neither manuals nor videos yet (nothing migrated/authored) must render a calm
+ * empty state, not throw while reading properties off a half-populated CategoryData.
  */
 describe('ServiceDetailPage on the server', () => {
   const Provider = NextIntlClientProvider as unknown as React.ComponentType<{
@@ -35,37 +35,48 @@ describe('ServiceDetailPage on the server', () => {
     children?: React.ReactNode;
   }>;
 
-  const render = (data: Record<string, CategoryData>) =>
+  const render = (data: CategoryData | null) =>
     renderToString(
       React.createElement(
         Provider,
         { locale: 'en', messages },
         React.createElement(ServiceDetailPage, {
-          title: 'Two-Wheeler Support',
+          title: 'Underbone',
           data,
           heroImage: '/fallback.png',
         }),
       ),
     );
 
-  it('renders an empty state instead of throwing when no categories are configured', () => {
-    expect(() => render({})).not.toThrow();
-    expect(render({})).toContain('No categories are available');
+  it('renders an empty state instead of throwing when there is no category data', () => {
+    expect(() => render(null)).not.toThrow();
+    expect(render(null)).toContain('No categories are available');
   });
 
-  it('still renders manual cards when a category has real data', () => {
-    const data: Record<string, CategoryData> = {
-      underbone: {
-        title: 'Underbone',
-        manuals: [
-          { id: 'm1', title: 'Underbone Manual', description: '', pdfUrl: '/a.pdf', imageUrl: '/p1.png', size: '', updated: '' },
-        ],
-        videos: [],
-        images: ['/p1.png'],
-      },
-    };
+  it('renders a calm page (no crash) when the category has neither manuals nor videos', () => {
+    const data: CategoryData = { title: 'Underbone', manuals: [], videos: [], images: [] };
+    expect(() => render(data)).not.toThrow();
+  });
 
-    const html = render(data);
-    expect(html).toContain('Underbone Manual');
+  it('shows manual cards by default when manuals exist', () => {
+    const data: CategoryData = {
+      title: 'Underbone',
+      manuals: [
+        { id: 'm1', title: 'Underbone Manual', description: '', pdfUrl: '/a.pdf', imageUrl: '/p1.png', size: '', updated: '' },
+      ],
+      videos: [],
+      images: ['/p1.png'],
+    };
+    expect(render(data)).toContain('Underbone Manual');
+  });
+
+  it('shows video cards by default when there are videos but no manuals', () => {
+    const data: CategoryData = {
+      title: 'Underbone',
+      manuals: [],
+      videos: [{ id: 'v1', title: 'Install Guide', description: '', thumbnail: '/t.png', youtubeId: 'abc123' }],
+      images: [],
+    };
+    expect(render(data)).toContain('Install Guide');
   });
 });
