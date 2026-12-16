@@ -1,4 +1,5 @@
 import { apiClient } from './api-client';
+import { compressImage } from '@/lib/media/compress-image';
 
 interface UploadedMedia {
   url: string;
@@ -13,8 +14,9 @@ const UPLOAD_TIMEOUT_MS = 120_000; // videos can be up to 50 MB
  * The backend validates the real content type; the server's message is surfaced in the thrown error.
  */
 export async function uploadMediaFile(file: File): Promise<string> {
+  const toSend = await compressImage(file);
   const formData = new FormData();
-  formData.append('file', file);
+  formData.append('file', toSend);
 
   const res = await apiClient<UploadedMedia>('/admin/media/upload', {
     method: 'POST',

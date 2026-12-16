@@ -8,6 +8,9 @@ import { ProductViewTracker } from "@/components/products/detail/ProductViewTrac
 import { productService } from "@/services/product";
 import { getProductDetailContent } from "@/lib/data/product-detail";
 import type { ProductDetailData } from "@/lib/data/product-detail";
+import { resolveProductText } from "@/lib/products/resolve-product-text";
+import { PageRenderer } from "@/components/page-builder/renderer/PageRenderer";
+import type { Locale } from "@/lib/page-builder/types";
 
 interface ProductDetailPageProps {
   params: Promise<{
@@ -26,10 +29,12 @@ async function resolveProductDetail(
   try {
     const liveDetail = await productService.getProductDetail(id, locale);
     if (liveDetail) {
+      const modelName = resolveProductText({ en: liveDetail.modelName, fr: liveDetail.modelNameFr, zh: liveDetail.modelNameZh }, locale);
+
       // 1. Hero Section
       const hero = {
         headlineLines: [
-          { text: liveDetail.modelName, color: 'brand' as const },
+          { text: modelName, color: 'brand' as const },
           { text: 'POWER & RELIABILITY', color: 'white' as const },
         ],
         left: liveDetail.coverImageUrl,
@@ -50,9 +55,13 @@ async function resolveProductDetail(
 
       // 3. Color Variants Section (placed right after Key Features Picture)
       const storySplit = {
-        title: liveDetail.modelName,
-        description: `${liveDetail.modelName} — Built for reliability, optimal fuel economy, and exceptional durability across all terrains.`,
-        background: "/images/products/detail/aloba/split-bg.png",
+        title: resolveProductText({ en: liveDetail.storyTitle, fr: liveDetail.storyTitleFr, zh: liveDetail.storyTitleZh }, locale) || modelName,
+        description:
+          resolveProductText({ en: liveDetail.storyDescription, fr: liveDetail.storyDescriptionFr, zh: liveDetail.storyDescriptionZh }, locale) ||
+          `${modelName} — Built for reliability, optimal fuel economy, and exceptional durability across all terrains.`,
+        // Admin-uploaded only — no shared stock graphic, so a product without one gets no decoration
+        // instead of another model's artwork.
+        background: liveDetail.storyBackgroundImage || "",
         // No admin colors uploaded means no color-variant section — the component already
         // hides itself when `variants` is empty, so no synthetic placeholder variant here.
         variants: liveDetail.colors?.length > 0
@@ -74,8 +83,8 @@ async function resolveProductDetail(
           id: String(b.id || i),
           background: b.imageUrl,
           align: "left" as const,
-          titleLines: [b.title || `SPECIFICATION ${i + 1}`],
-          description: b.description || "",
+          titleLines: [resolveProductText({ en: b.title, fr: b.titleFr, zh: b.titleZh }, locale) || `SPECIFICATION ${i + 1}`],
+          description: resolveProductText({ en: b.description, fr: b.descriptionFr, zh: b.descriptionZh }, locale),
           metric: b.metricLabel ? {
             label: b.metricLabel,
             value: Number(b.metricValue) || 0,
@@ -148,8 +157,8 @@ async function resolveProductDetail(
         banners: specBanners,
         specBanners,
         aestheticDesign: {
-          title: liveDetail.aestheticTitle || "Aesthetic Design",
-          subtitle: liveDetail.aestheticSubtitle || "Modern & Sleek",
+          title: resolveProductText({ en: liveDetail.aestheticTitle, fr: liveDetail.aestheticTitleFr, zh: liveDetail.aestheticTitleZh }, locale) || "Aesthetic Design",
+          subtitle: resolveProductText({ en: liveDetail.aestheticSubtitle, fr: liveDetail.aestheticSubtitleFr, zh: liveDetail.aestheticSubtitleZh }, locale) || "Modern & Sleek",
           backgroundImage: liveDetail.aestheticBgImage || liveDetail.coverImageUrl,
           firstImage: liveDetail.aestheticImage1 || liveDetail.coverImageUrl,
           secondImage: liveDetail.aestheticImage2 || liveDetail.coverImageUrl,
@@ -157,6 +166,7 @@ async function resolveProductDetail(
         },
         reviews,
         techSpecs,
+        customSections: liveDetail.customSections ?? [],
       };
     }
   } catch (err) {
@@ -197,6 +207,11 @@ export default async function ProductDetailPage({
       {/* 5. Last Section: Typed Product Technical Specifications Grid Table */}
       {content.techSpecs && (
         <ProductTechSpecs content={content.techSpecs} />
+      )}
+
+      {/* 6. Additional sections (managed in the admin: Products > a product's "Additional sections" tab) */}
+      {content.customSections.length > 0 && (
+        <PageRenderer document={{ schemaVersion: 1, meta: {}, seo: {}, sections: content.customSections }} locale={locale as Locale} />
       )}
     </main>
   );

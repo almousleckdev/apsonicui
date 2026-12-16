@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copySources, isBlankText } from '@/lib/i18n/translation-copy';
+import { isBlankText } from '@/lib/i18n/translation-copy';
 import { fillEmptyTranslations } from '@/lib/page-builder/translate';
 import type { FieldDef } from '@/lib/page-builder/types';
 
@@ -13,14 +13,6 @@ describe('isBlankText', () => {
     expect(isBlankText('<p>&nbsp;</p>')).toBe(true);
     expect(isBlankText('<p>Hi</p>')).toBe(false);
     expect(isBlankText('<p><img src="/a.png"></p>')).toBe(false);
-  });
-});
-
-describe('copySources', () => {
-  it('offers every other language that has text, never the current one or an identical copy', () => {
-    expect(copySources('fr', { en: 'Hello', fr: '', zh: '你好' }).map((s) => s.lang)).toEqual(['en', 'zh']);
-    expect(copySources('en', { en: 'Hello', fr: 'Hello', zh: '' })).toEqual([]);
-    expect(copySources('zh', { en: '<p></p>' })).toEqual([]);
   });
 });
 

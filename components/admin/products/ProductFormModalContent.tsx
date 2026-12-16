@@ -8,6 +8,8 @@ import { CreateProductPayload } from '@/services/product';
 import { FileText, Image as ImageIcon } from 'lucide-react';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
+import { LanguageTabs, suffixOf, type AdminLang } from '@/components/admin/shared/LanguageTabs';
+import { EmbeddedSectionsEditor } from '@/components/page-builder/editor/EmbeddedSectionsEditor';
 
 interface ProductFormContentProps {
   formData: CreateProductPayload;
@@ -16,6 +18,8 @@ interface ProductFormContentProps {
   isEditing: boolean;
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
+  /** Lets the page that owns the Preview modal show the same language tab the admin is currently editing. */
+  onLangChange?: (lang: AdminLang) => void;
 }
 
 const slugify = (text: string) => {
@@ -34,9 +38,14 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
   categories,
   isEditing,
   onSubmit,
+  onLangChange,
 }) => {
   const { t } = useAdminText();
-  const [activeTab, setActiveTab] = useState<'basic' | 'sections' | 'colors' | 'specs'>('basic');
+  const [activeTab, setActiveTab] = useState<'basic' | 'sections' | 'colors' | 'specs' | 'blocks'>('basic');
+  const [lang, setLang] = useState<AdminLang>('en');
+  // Unlike most editors in this app, the Product entity's English field has no "En" suffix
+  // (modelName, not modelNameEn) — only French/Chinese get one (modelNameFr/modelNameZh).
+  const suffix = lang === 'en' ? '' : suffixOf(lang);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const [specMode, setSpecMode] = useState<'image' | 'table'>(
     Boolean(formData.aestheticBgImage && (!formData.specs || formData.specs.length === 0))
@@ -46,8 +55,9 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
 
   const handleModelNameChange = (val: string) => {
     setFormData((prev) => {
-      const updated = { ...prev, modelName: val };
-      if (!isSlugManuallyEdited && !isEditing) {
+      const key = `modelName${suffix}` as keyof CreateProductPayload;
+      const updated = { ...prev, [key]: val };
+      if (lang === 'en' && !isSlugManuallyEdited && !isEditing) {
         updated.slug = slugify(val);
       }
       return updated;
@@ -57,7 +67,8 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
   return (
     <form id="product-form" onSubmit={onSubmit} className="space-y-6 text-xs font-medium font-sans">
       {/* Form Tabs */}
-      <div className="flex border-b border-zinc-200 pb-3 gap-2 overflow-x-auto">
+      <div className="flex items-center justify-between border-b border-zinc-200 pb-3 gap-2">
+      <div className="flex gap-2 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab('basic')}
@@ -86,6 +97,21 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
         >
           <T id="products.form.tabs.specs" />
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('blocks')}
+          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'blocks' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+        >
+          <T id="products.form.tabs.blocks" />
+        </button>
+      </div>
+        <LanguageTabs
+          value={lang}
+          onChange={(l) => {
+            setLang(l);
+            onLangChange?.(l);
+          }}
+        />
       </div>
 
       {/* Tab 1: Basic Info */}
@@ -96,8 +122,8 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
               <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.modelName" /></label>
               <input
                 type="text"
-                required
-                value={formData.modelName}
+                required={lang === 'en'}
+                value={(formData[`modelName${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
                 onChange={(e) => handleModelNameChange(e.target.value)}
                 placeholder={t('products.form.modelPlaceholder')}
                 className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
@@ -203,8 +229,38 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             onChange={(url) => setFormData({ ...formData, performanceImageUrl: url })}
           />
 
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.storyTitle" /></label>
+            <input
+              type="text"
+              value={(formData[`storyTitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+              onChange={(e) => setFormData({ ...formData, [`storyTitle${suffix}`]: e.target.value })}
+              placeholder={t('products.form.storyTitlePlaceholder')}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.storyDescription" /></label>
+            <textarea
+              value={(formData[`storyDescription${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+              onChange={(e) => setFormData({ ...formData, [`storyDescription${suffix}`]: e.target.value })}
+              placeholder={t('products.form.storyDescriptionPlaceholder')}
+              rows={3}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <SectionImageUpload
+            label={<T id="products.form.storyBackground" />}
+            description={<T id="products.form.storyBackgroundHint" />}
+            value={formData.storyBackgroundImage}
+            onChange={(url) => setFormData({ ...formData, storyBackgroundImage: url })}
+          />
+
           <SpecBannerEditor
             banners={formData.specBanners || []}
+            lang={lang}
             onChange={(banners) => setFormData({ ...formData, specBanners: banners })}
           />
         </div>
@@ -263,12 +319,32 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
           </div>
 
           {specMode === 'image' ? (
-            <SectionImageUpload
-              label={<T id="products.form.specImageLabel" />}
-              description={<T id="products.form.specImageHint" />}
-              value={formData.aestheticBgImage || ''}
-              onChange={(url) => setFormData({ ...formData, aestheticBgImage: url, specs: [] })}
-            />
+            <>
+              <div>
+                <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.aestheticTitle" /></label>
+                <input
+                  type="text"
+                  value={(formData[`aestheticTitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+                  onChange={(e) => setFormData({ ...formData, [`aestheticTitle${suffix}`]: e.target.value })}
+                  className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.aestheticSubtitle" /></label>
+                <input
+                  type="text"
+                  value={(formData[`aestheticSubtitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+                  onChange={(e) => setFormData({ ...formData, [`aestheticSubtitle${suffix}`]: e.target.value })}
+                  className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+                />
+              </div>
+              <SectionImageUpload
+                label={<T id="products.form.specImageLabel" />}
+                description={<T id="products.form.specImageHint" />}
+                value={formData.aestheticBgImage || ''}
+                onChange={(url) => setFormData({ ...formData, aestheticBgImage: url, specs: [] })}
+              />
+            </>
           ) : (
             <TechSpecEditor
               specs={formData.specs || []}
@@ -276,6 +352,14 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             />
           )}
         </div>
+      )}
+
+      {/* Tab 5: Additional sections, from the same library as /admin/pages */}
+      {activeTab === 'blocks' && (
+        <EmbeddedSectionsEditor
+          sections={formData.customSections ?? []}
+          onChange={(customSections) => setFormData({ ...formData, customSections })}
+        />
       )}
     </form>
   );

@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { CompactMediaField } from '@/components/admin/shared/CompactMediaField';
 import { LanguageTabs, suffixOf, type AdminLang } from '@/components/admin/shared/LanguageTabs';
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
 import { PRODUCT_MENU_LIMITS, validateGroup, type ProductMenuGroup } from '@/lib/product-menu/groups';
@@ -81,8 +80,6 @@ function GroupForm({ group, onCancel, onSave }: { group: ProductMenuGroup | null
           placeholder={t(`categories.groupForm.placeholder.${lang}`)}
           className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
         />
-        <CopyFromLanguage current={lang} values={{ en: draft.labelEn, fr: draft.labelFr, zh: draft.labelZh }}
-          onCopy={(text) => setDraft((d) => ({ ...d, [nameKey]: text }))} />
         <p className="mt-1 text-2xs text-zinc-400">
           <T id={lang === 'en' ? 'categories.groupForm.hintEn' : 'categories.groupForm.hintOther'} />
         </p>

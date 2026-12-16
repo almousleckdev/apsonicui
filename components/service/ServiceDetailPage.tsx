@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Play, Calendar, FileText, ArrowLeft } from 'lucide-react';
@@ -8,17 +8,18 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/lib/i18n/navigation';
 import { VideoPlayer } from '@/components/ui/video-player';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
-import { useScrollDirection } from '@/hooks/useScrollDirection';
-import type { CategoryData } from '@/lib/data/service-detail-data';
-import { ServiceCategoryTabs } from './ServiceCategoryTabs';
+import type { CategoryData } from '@/lib/service/build-category-data';
+import { lightboxIndexFor } from '@/lib/service/lightbox-index';
 
 interface ServiceDetailPageProps {
   title: string;
-  data: Record<string, CategoryData>;
+  data: CategoryData | null;
   heroImage: string;
   heroColor?: string;
   accentColor?: string;
 }
+
+type ContentTab = 'manuals' | 'videos';
 
 export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   title,
@@ -28,37 +29,29 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   accentColor = '#1fa84f',
 }) => {
   const t = useTranslations('serviceDetail');
-  const categories = Object.keys(data);
-  const [selectedCategory, setSelectedCategory] = useState<string>(categories[0]);
+  const hasManuals = !!data?.manuals.length;
+  const hasVideos = !!data?.videos.length;
+  const [tab, setTab] = useState<ContentTab>(hasManuals ? 'manuals' : 'videos');
   const [lightboxIndex, setLightboxIndex] = useState<number>(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
-  const hasScrolledForTab = useRef(false); // skip the scroll on first render, scroll on later tab changes
 
-  const currentData = data[selectedCategory];
-  const { isVisible: isHeaderVisible } = useScrollDirection();
-  const sectionAnchorRef = useRef<HTMLDivElement>(null);
+  const activeHeroImage = data ? data.manuals[0]?.imageUrl || data.images[0] || heroImage : heroImage;
 
-  const activeHeroImage =
-    currentData.manuals[0]?.imageUrl || currentData.images[0] || heroImage;
-
-  const openLightbox = (index: number) => {
-    setLightboxIndex(index);
+  const openLightbox = (manualIndex: number) => {
+    if (!data) return;
+    const resolvedIndex = lightboxIndexFor(manualIndex, data.images.length);
+    if (resolvedIndex === null) return;
+    setLightboxIndex(resolvedIndex);
     setIsLightboxOpen(true);
   };
 
-  useEffect(() => {
-    if (hasScrolledForTab.current && sectionAnchorRef.current) {
-      const headerOffset = isHeaderVisible ? 160 : 80;
-      const elementPosition = sectionAnchorRef.current.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
-    }
-    hasScrolledForTab.current = true;
-  }, [selectedCategory]);
+  if (!data) {
+    return (
+      <main className="min-h-screen bg-zinc-50 select-none pb-24 font-sans flex items-center justify-center">
+        <p className="text-sm font-semibold text-zinc-500 text-center max-w-sm px-6">{t('noCategories')}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-zinc-50 select-none pb-24 font-sans">
@@ -75,7 +68,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
           <motion.div
             key={activeHeroImage}
             initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 0.18, scale: 1.1 }}
+            animate={{ opacity: 0.5, scale: 1.1 }}
             exit={{ opacity: 0, scale: 1.05 }}
             transition={{ duration: 0.6 }}
             className="absolute inset-0 z-0"
@@ -90,7 +83,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/70 to-transparent z-5" />
+        <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-950/40 to-transparent z-5" />
 
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex flex-col justify-between h-full pt-10">
           <Link
@@ -117,7 +110,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             >
               {t('tag')}
             </div>
-            <h1 className="text-4xl sm:text-7xl font-black text-white tracking-tight uppercase leading-[1.05]">
+            <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.05]">
               {title}
             </h1>
             <p className="text-zinc-400 max-w-md mt-4 text-xs sm:text-sm leading-relaxed font-semibold">
@@ -127,20 +120,32 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
         </div>
       </div>
 
-      <div ref={sectionAnchorRef} className="w-full h-px" />
-
-      {/* 2. Category Nav Tabs */}
-      <ServiceCategoryTabs
-        categories={categories}
-        data={data}
-        selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
-        isHeaderVisible={isHeaderVisible}
-      />
+      {/* 2. Content Tabs (only shown when there's a real choice to make) */}
+      {hasManuals && hasVideos && (
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-16 flex gap-2">
+          {(['manuals', 'videos'] as const).map((tabKey) => (
+            <button
+              key={tabKey}
+              type="button"
+              onClick={() => setTab(tabKey)}
+              className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                tab === tabKey ? 'bg-zinc-950 text-white' : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200'
+              }`}
+            >
+              {t(tabKey)}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* 3. Main Content Wrapper */}
-      <div key={selectedCategory} className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-20 space-y-24">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-12 space-y-24">
+        {!hasManuals && !hasVideos && (
+          <p className="text-sm font-semibold text-zinc-500 text-center max-w-sm mx-auto px-6">{t('comingSoon')}</p>
+        )}
+
         {/* PDF Manuals Section */}
+        {hasManuals && tab === 'manuals' && (
         <div>
           <div className="flex items-center gap-3.5 mb-10">
             <div className="w-12 h-12 rounded-2xl bg-brand-green/10 flex items-center justify-center text-brand-green">
@@ -154,7 +159,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {currentData.manuals.map((manual, idx) => (
+            {data.manuals.map((manual, idx) => (
               <motion.div
                 key={manual.id}
                 initial={{ opacity: 0, y: 15 }}
@@ -200,21 +205,22 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             ))}
           </div>
         </div>
+        )}
 
         {/* Video Tutorials Section */}
-        {currentData.videos && currentData.videos.length > 0 && (
+        {hasVideos && tab === 'videos' && (
           <div>
             <div className="flex items-center gap-3.5 mb-10">
               <div className="w-12 h-12 rounded-2xl bg-brand-green/10 flex items-center justify-center text-brand-green">
                 <Play className="w-6 h-6" />
               </div>
               <h2 className="text-2xl font-black text-zinc-950 uppercase tracking-wide">
-                Video Guides
+                {t('videos')}
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {currentData.videos.map((vid) => (
+              {data.videos.map((vid) => (
                 <div key={vid.id} className="rounded-3xl overflow-hidden bg-white border border-zinc-100 shadow-sm p-4">
                   <VideoPlayer youtubeId={vid.youtubeId} thumbnail={vid.thumbnail} title={vid.title} />
                   <div className="p-4">
@@ -231,7 +237,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
         <ImageLightbox
           isOpen={isLightboxOpen}
           onClose={() => setIsLightboxOpen(false)}
-          images={currentData.images}
+          images={data.images}
           currentIndex={lightboxIndex}
           onChangeIndex={setLightboxIndex}
         />

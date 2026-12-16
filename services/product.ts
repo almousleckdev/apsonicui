@@ -1,5 +1,6 @@
 import { unwrapList } from '@/lib/api/unwrap-list';
 import type { PageResponse } from '@/lib/types/api';
+import type { PageSection } from '@/lib/page-builder/types';
 import { apiClient } from './api-client';
 
 /**
@@ -49,7 +50,11 @@ export interface ProductSpecBannerPayload {
   id?: number;
   imageUrl: string;
   title?: string;
+  titleFr?: string;
+  titleZh?: string;
   description?: string;
+  descriptionFr?: string;
+  descriptionZh?: string;
   metricLabel?: string;
   metricValue?: string;
   metricUnit?: string;
@@ -78,6 +83,8 @@ export interface ProductDetailItem {
   id: number;
   slug: string;
   modelName: string;
+  modelNameFr?: string;
+  modelNameZh?: string;
   brand: string;
   categorySlug: string;
   categoryName: string;
@@ -86,10 +93,18 @@ export interface ProductDetailItem {
   heroImageUrl?: string;
   performanceImageUrl?: string;
   storyTitle?: string;
+  storyTitleFr?: string;
+  storyTitleZh?: string;
   storyDescription?: string;
+  storyDescriptionFr?: string;
+  storyDescriptionZh?: string;
   storyBackgroundImage?: string;
   aestheticTitle?: string;
+  aestheticTitleFr?: string;
+  aestheticTitleZh?: string;
   aestheticSubtitle?: string;
+  aestheticSubtitleFr?: string;
+  aestheticSubtitleZh?: string;
   aestheticBgImage?: string;
   aestheticImage1?: string;
   aestheticImage2?: string;
@@ -101,11 +116,14 @@ export interface ProductDetailItem {
   specBanners: ProductSpecBannerPayload[];
   specs: ProductSpecPayload[];
   reviews: ProductReviewPayload[];
+  customSections?: PageSection[];
 }
 
 export interface CreateProductPayload {
   slug?: string;
   modelName: string;
+  modelNameFr?: string;
+  modelNameZh?: string;
   categoryId: number;
   brand?: string;
   displacement?: number;
@@ -113,10 +131,18 @@ export interface CreateProductPayload {
   heroImageUrl?: string;
   performanceImageUrl?: string;
   storyTitle?: string;
+  storyTitleFr?: string;
+  storyTitleZh?: string;
   storyDescription?: string;
+  storyDescriptionFr?: string;
+  storyDescriptionZh?: string;
   storyBackgroundImage?: string;
   aestheticTitle?: string;
+  aestheticTitleFr?: string;
+  aestheticTitleZh?: string;
   aestheticSubtitle?: string;
+  aestheticSubtitleFr?: string;
+  aestheticSubtitleZh?: string;
   aestheticBgImage?: string;
   aestheticImage1?: string;
   aestheticImage2?: string;
@@ -127,6 +153,7 @@ export interface CreateProductPayload {
   specBanners?: ProductSpecBannerPayload[];
   specs?: ProductSpecPayload[];
   reviews?: ProductReviewPayload[];
+  customSections?: PageSection[];
 }
 
 export const productService = {

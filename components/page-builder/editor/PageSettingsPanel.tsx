@@ -3,10 +3,8 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { CompactMediaField } from '@/components/admin/shared/CompactMediaField';
-import { CopyFromLanguage } from '@/components/admin/shared/CopyFromLanguage';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
-import { LOCALES } from '@/lib/page-builder/types';
 import { pagesService } from '@/services/pages';
 import { cn } from '@/lib/utils';
 import { setMeta, setSeo } from '@/lib/page-builder/document';
@@ -32,8 +30,6 @@ export function PageSettingsPanel({ pageId, doc, slug, everPublished, locale, is
   const english = doc.meta.en ?? {};
   const placeholderFor = (key: keyof PageMeta) => (locale !== 'en' ? english[key] : undefined);
   const metaField = (key: keyof PageMeta, value: string) => edit((d) => setMeta(d, locale, key, value), `meta:${locale}:${key}`);
-  /** The text of one setting in every language, for the "copy from" buttons. */
-  const inEveryLanguage = (key: keyof PageMeta) => Object.fromEntries(LOCALES.map((l) => [l, doc.meta[l]?.[key]])) as Partial<Record<Locale, string>>;
 
   return (
     <div className="flex h-full flex-col">
@@ -43,7 +39,7 @@ export function PageSettingsPanel({ pageId, doc, slug, everPublished, locale, is
       </div>
       <div className="flex-1 space-y-6 overflow-y-auto p-4">
         <Group title={<T id="editor.settingsPanel.page" />}>
-          <TextField label={<T id="editor.settingsPanel.pageTitle" />} required copyValues={inEveryLanguage('title')} locale={locale} value={meta.title ?? ''} placeholder={placeholderFor('title')} maxLength={150}
+          <TextField label={<T id="editor.settingsPanel.pageTitle" />} required value={meta.title ?? ''} placeholder={placeholderFor('title')} maxLength={150}
             error={issues.get(`meta.${locale}.title`)} onChange={(v) => metaField('title', v)}
             help={t(locale === 'en' ? 'editor.settingsPanel.pageTitleHelpEn' : 'editor.settingsPanel.pageTitleHelpOther')} />
           <SlugField pageId={pageId} slug={slug} everPublished={everPublished} onChange={onSlugChange} />
@@ -52,9 +48,9 @@ export function PageSettingsPanel({ pageId, doc, slug, everPublished, locale, is
         <FooterPlacement pageId={pageId} />
 
         <Group title={<T id="editor.settingsPanel.searchEngines" />}>
-          <TextField label={<T id="editor.settingsPanel.searchTitle" />} copyValues={inEveryLanguage('seoTitle')} locale={locale} value={meta.seoTitle ?? ''} placeholder={placeholderFor('seoTitle') ?? meta.title} maxLength={120} recommended={60}
+          <TextField label={<T id="editor.settingsPanel.searchTitle" />} value={meta.seoTitle ?? ''} placeholder={placeholderFor('seoTitle') ?? meta.title} maxLength={120} recommended={60}
             error={issues.get(`meta.${locale}.seoTitle`)} onChange={(v) => metaField('seoTitle', v)} />
-          <TextField label={<T id="editor.settingsPanel.searchDescription" />} multiline copyValues={inEveryLanguage('seoDescription')} locale={locale} value={meta.seoDescription ?? ''} placeholder={placeholderFor('seoDescription')} maxLength={320} recommended={160}
+          <TextField label={<T id="editor.settingsPanel.searchDescription" />} multiline value={meta.seoDescription ?? ''} placeholder={placeholderFor('seoDescription')} maxLength={320} recommended={160}
             error={issues.get(`meta.${locale}.seoDescription`)} onChange={(v) => metaField('seoDescription', v)} />
           <TextField label={<T id="editor.settingsPanel.canonical" />} value={doc.seo.canonicalUrl ?? ''} placeholder="https://www.example.com/page"
             error={issues.get('seo.canonicalUrl')} onChange={(v) => edit((d) => setSeo(d, 'canonicalUrl', v.trim()), 'seo:canonical')}
@@ -63,9 +59,9 @@ export function PageSettingsPanel({ pageId, doc, slug, everPublished, locale, is
         </Group>
 
         <Group title={<T id="editor.settingsPanel.social" />}>
-          <TextField label={<T id="editor.settingsPanel.shareTitle" />} copyValues={inEveryLanguage('ogTitle')} locale={locale} value={meta.ogTitle ?? ''} placeholder={placeholderFor('ogTitle') ?? meta.seoTitle ?? meta.title} maxLength={120}
+          <TextField label={<T id="editor.settingsPanel.shareTitle" />} value={meta.ogTitle ?? ''} placeholder={placeholderFor('ogTitle') ?? meta.seoTitle ?? meta.title} maxLength={120}
             error={issues.get(`meta.${locale}.ogTitle`)} onChange={(v) => metaField('ogTitle', v)} />
-          <TextField label={<T id="editor.settingsPanel.shareDescription" />} multiline copyValues={inEveryLanguage('ogDescription')} locale={locale} value={meta.ogDescription ?? ''} placeholder={placeholderFor('ogDescription') ?? meta.seoDescription} maxLength={320}
+          <TextField label={<T id="editor.settingsPanel.shareDescription" />} multiline value={meta.ogDescription ?? ''} placeholder={placeholderFor('ogDescription') ?? meta.seoDescription} maxLength={320}
             error={issues.get(`meta.${locale}.ogDescription`)} onChange={(v) => metaField('ogDescription', v)} />
           <div>
             <p className="mb-1 text-xs font-bold text-zinc-700"><T id="editor.settingsPanel.shareImage" /></p>
@@ -87,11 +83,9 @@ function Group({ title, children }: { title: React.ReactNode; children: React.Re
   );
 }
 
-function TextField({ label, value, onChange, placeholder, maxLength, recommended, multiline, required, error, help, copyValues, locale }: {
+function TextField({ label, value, onChange, placeholder, maxLength, recommended, multiline, required, error, help }: {
   label: React.ReactNode; value: string; onChange: (v: string) => void; placeholder?: string; maxLength?: number; recommended?: number;
   multiline?: boolean; required?: boolean; error?: string; help?: string;
-  /** The same setting in every language; with {@link locale} it adds the "copy from" buttons. */
-  copyValues?: Partial<Record<Locale, string>>; locale?: Locale;
 }) {
   const id = useId();
   const { t } = useAdminText();
@@ -105,7 +99,6 @@ function TextField({ label, value, onChange, placeholder, maxLength, recommended
       {multiline
         ? <textarea id={id} rows={3} value={value} placeholder={placeholder} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} className={cn(INPUT_CLASS, 'resize-y')} aria-invalid={!!error} />
         : <input id={id} type="text" value={value} placeholder={placeholder} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} className={INPUT_CLASS} aria-invalid={!!error} />}
-      {copyValues && locale && <CopyFromLanguage current={locale} values={copyValues} onCopy={onChange} />}
       {help && !error && <p className="mt-1 text-2xs text-zinc-400">{help}</p>}
       {error && <p role="alert" className="mt-1 text-2xs font-semibold text-red-600">{error}</p>}
     </div>

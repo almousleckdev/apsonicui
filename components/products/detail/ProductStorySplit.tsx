@@ -2,7 +2,6 @@
 
 import React from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import {
   motion,
   AnimatePresence,
@@ -25,7 +24,6 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
 }) => {
   const { title, description, background, variants = [] } = content;
   const reduceMotion = useReducedMotion();
-  const t = useTranslations("productDetail");
 
   const {
     currentIndex,
@@ -59,18 +57,14 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
     resume();
   };
 
-  // Localized variables using shared, robust non-nested keys
-  const localTitle = t("storySplit.title", { defaultMessage: title });
-  const localDescription = t("storySplit.description", { defaultMessage: description });
-
   return (
     <section
       className="isolate relative z-0 w-full overflow-hidden bg-white py-20 sm:py-28"
       onMouseEnter={pause}
       onMouseLeave={resume}
     >
-      {/* Decorative background shape if provided and valid */}
-      {background && !background.includes("aloba/split-bg.png") && (
+      {/* Decorative background shape, admin-uploaded per product */}
+      {background && (
         <motion.div
           animate={reduceMotion ? undefined : { y: [0, -14, 0] }}
           transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
@@ -87,7 +81,7 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
       )}
 
       <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader title={localTitle} description={localDescription} align="center" light />
+        <SectionHeader title={title} description={description} align="center" light />
       </div>
 
       <div className="relative mt-4 h-70 w-full sm:h-100 lg:h-120">

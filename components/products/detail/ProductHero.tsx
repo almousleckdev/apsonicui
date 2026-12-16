@@ -19,16 +19,18 @@ export const ProductHero: React.FC<ProductHeroProps> = ({ content }) => {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Scroll parallax: background image drifts slowly on scroll
+  // `rider` is the admin-uploaded hero image only — no fallback to any other field or a stock photo.
+  const heroSrc = content?.rider;
+
+  // Scroll parallax: background image drifts slowly on scroll. Only track the section once it
+  // actually renders below — otherwise framer-motion's useScroll warns that its ref never hydrated.
   const { scrollYProgress } = useScroll({
-    target: sectionRef,
+    target: heroSrc ? sectionRef : undefined,
     offset: ["start start", "end start"],
   });
   const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 1, 0]);
 
-  // `rider` is the admin-uploaded hero image only — no fallback to any other field or a stock photo.
-  const heroSrc = content?.rider;
   if (!heroSrc) return null;
 
   return (

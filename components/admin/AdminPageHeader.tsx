@@ -32,8 +32,8 @@ export const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
   compact = false,
 }) => {
   const buttonVariantClass = actionVariant === 'danger'
-    ? 'bg-red-600 text-white shadow-lg shadow-red-600/20 hover:bg-red-700'
-    : 'bg-brand-green text-white shadow-lg shadow-brand-green/20 hover:bg-green-700';
+    ? 'bg-red-600 text-white hover:bg-red-700'
+    : 'bg-brand-green text-white hover:bg-green-700';
 
   return (
     <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-zinc-100 shadow-sm font-sans ${compact ? 'px-4 py-3 rounded-2xl' : 'p-6 rounded-3xl'}`}>
@@ -48,7 +48,7 @@ export const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
             type="button"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span><T id="common.refresh" /></span>
@@ -59,18 +59,18 @@ export const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
           actionHref ? (
             <Link
               href={actionHref}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 font-bold text-xs uppercase tracking-wider rounded-xl transition-all transform hover:-translate-y-0.5 cursor-pointer ${buttonVariantClass}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer ${buttonVariantClass}`}
             >
-              <ActionIcon className="w-4 h-4" />
+              <ActionIcon className="w-3.5 h-3.5" />
               <span>{actionLabel}</span>
             </Link>
           ) : onActionClick ? (
             <button
               type="button"
               onClick={onActionClick}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 font-bold text-xs uppercase tracking-wider rounded-xl transition-all transform hover:-translate-y-0.5 cursor-pointer ${buttonVariantClass}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer ${buttonVariantClass}`}
             >
-              <ActionIcon className="w-4 h-4" />
+              <ActionIcon className="w-3.5 h-3.5" />
               <span>{actionLabel}</span>
             </button>
           ) : null

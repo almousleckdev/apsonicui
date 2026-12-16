@@ -13,6 +13,7 @@ import { login } from './login';
 import { categories } from './categories';
 import { products } from './products';
 import { home } from './home';
+import { servicePage } from './service-page';
 
 /** Every admin string, by area. Add new areas here; keys are checked by the compiler wherever `T`/`t` are used. */
 export const adminCatalog = {
@@ -30,6 +31,7 @@ export const adminCatalog = {
   ...categories,
   ...products,
   ...home,
+  ...servicePage,
 } as const satisfies CatalogNode;
 
 export type AdminKey = CatalogKey<typeof adminCatalog>;

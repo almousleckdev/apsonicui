@@ -43,6 +43,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    // /services/locations and /services/parts were hardcoded pages for whole parentType buckets
+    // (not single categories), so there's no one category each should now point at; send both to
+    // the Services hub instead of 404ing on old links/bookmarks/search results.
+    return [
+      { source: "/services/locations", destination: "/services", permanent: true },
+      { source: "/:locale(fr|zh)/services/locations", destination: "/:locale/services", permanent: true },
+      { source: "/services/parts", destination: "/services", permanent: true },
+      { source: "/:locale(fr|zh)/services/parts", destination: "/:locale/services", permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       {
