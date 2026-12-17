@@ -61,6 +61,21 @@ export interface ProductSpecBannerPayload {
   displayOrder?: number;
 }
 
+export interface ProductPerformanceCardPayload {
+  id?: number;
+  imageUrl: string;
+  label?: string;
+  labelFr?: string;
+  labelZh?: string;
+  highlight?: string;
+  highlightFr?: string;
+  highlightZh?: string;
+  note?: string;
+  noteFr?: string;
+  noteZh?: string;
+  displayOrder?: number;
+}
+
 export interface ProductSpecPayload {
   id?: number;
   specKey: string;
@@ -92,6 +107,12 @@ export interface ProductDetailItem {
   coverImageUrl: string;
   heroImageUrl?: string;
   performanceImageUrl?: string;
+  performanceTitle?: string;
+  performanceTitleFr?: string;
+  performanceTitleZh?: string;
+  performanceSubtitle?: string;
+  performanceSubtitleFr?: string;
+  performanceSubtitleZh?: string;
   storyTitle?: string;
   storyTitleFr?: string;
   storyTitleZh?: string;
@@ -114,6 +135,7 @@ export interface ProductDetailItem {
   viewsCount: number;
   colors: ProductColorPayload[];
   specBanners: ProductSpecBannerPayload[];
+  performanceCards: ProductPerformanceCardPayload[];
   specs: ProductSpecPayload[];
   reviews: ProductReviewPayload[];
   customSections?: PageSection[];
@@ -130,6 +152,12 @@ export interface CreateProductPayload {
   coverImageUrl: string;
   heroImageUrl?: string;
   performanceImageUrl?: string;
+  performanceTitle?: string;
+  performanceTitleFr?: string;
+  performanceTitleZh?: string;
+  performanceSubtitle?: string;
+  performanceSubtitleFr?: string;
+  performanceSubtitleZh?: string;
   storyTitle?: string;
   storyTitleFr?: string;
   storyTitleZh?: string;
@@ -151,6 +179,7 @@ export interface CreateProductPayload {
   displayOrder?: number;
   colors?: ProductColorPayload[];
   specBanners?: ProductSpecBannerPayload[];
+  performanceCards?: ProductPerformanceCardPayload[];
   specs?: ProductSpecPayload[];
   reviews?: ProductReviewPayload[];
   customSections?: PageSection[];

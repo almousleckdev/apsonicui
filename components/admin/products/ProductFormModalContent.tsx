@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { SectionImageUpload } from './SectionImageUpload';
 import { ColorVariantEditor } from './ColorVariantEditor';
 import { SpecBannerEditor } from './SpecBannerEditor';
+import { PerformanceCardEditor } from './PerformanceCardEditor';
 import { TechSpecEditor } from './TechSpecEditor';
 import { CategoryItem } from '@/services/category';
 import { CreateProductPayload } from '@/services/product';
@@ -62,53 +63,53 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
     <form id="product-form" onSubmit={onSubmit} className="space-y-6 text-xs font-medium font-sans">
       {/* Form Tabs */}
       <div className="flex items-center justify-between border-b border-zinc-200 pb-3 gap-2">
-      <div className="flex gap-2 overflow-x-auto">
+      <div className="flex gap-1.5 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab('basic')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer ${activeTab === 'basic' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'basic' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.basic" />
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('hero')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'hero' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'hero' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.hero" />
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('colors')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'colors' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'colors' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.colors" />
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('banners')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'banners' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'banners' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.banners" />
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('aesthetic')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'aesthetic' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'aesthetic' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.aesthetic" />
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('specs')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'specs' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'specs' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.specs" />
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('blocks')}
-          className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'blocks' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+          className={`px-3 py-1.5 rounded-lg text-2xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'blocks' ? 'bg-brand-green text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
         >
           <T id="products.form.tabs.blocks" />
         </button>
@@ -236,6 +237,40 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             value={formData.performanceImageUrl}
             onChange={(url) => setFormData({ ...formData, performanceImageUrl: url })}
           />
+
+          <p className="text-2xs text-zinc-500 bg-zinc-50 border border-zinc-200/80 rounded-xl px-3 py-2">
+            <T id="products.form.performanceTextHint" />
+          </p>
+
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.performanceTitle" /></label>
+            <input
+              type="text"
+              value={(formData[`performanceTitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+              onChange={(e) => setFormData({ ...formData, [`performanceTitle${suffix}`]: e.target.value })}
+              placeholder={t('products.form.performanceTitlePlaceholder')}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-zinc-700 font-bold mb-1"><T id="products.form.performanceSubtitle" /></label>
+            <input
+              type="text"
+              value={(formData[`performanceSubtitle${suffix}` as keyof CreateProductPayload] as string | undefined) || ''}
+              onChange={(e) => setFormData({ ...formData, [`performanceSubtitle${suffix}`]: e.target.value })}
+              placeholder={t('products.form.performanceSubtitlePlaceholder')}
+              className="w-full px-3 py-2 border border-zinc-200 rounded-xl bg-zinc-50 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="border-t border-zinc-200/80 pt-4">
+            <PerformanceCardEditor
+              cards={formData.performanceCards ?? []}
+              onChange={(performanceCards) => setFormData({ ...formData, performanceCards })}
+              lang={lang}
+            />
+          </div>
         </div>
       )}
 

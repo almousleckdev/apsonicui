@@ -28,6 +28,8 @@ const TABS: { id: TrashResourceType; label: AdminKey }[] = [
   { id: 'users', label: 'trash.tabs.users' },
   { id: 'notifications', label: 'trash.tabs.notifications' },
   { id: 'navigation', label: 'trash.tabs.navigation' },
+  { id: 'locations', label: 'trash.tabs.locations' },
+  { id: 'services', label: 'trash.tabs.services' },
 ];
 
 export default function TrashPage() {

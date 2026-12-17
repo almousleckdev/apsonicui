@@ -11,11 +11,15 @@ import { LineupCategoriesEditor } from '@/components/admin/homepage/LineupCatego
 import { TestimonialsEditor } from '@/components/admin/homepage/TestimonialsEditor';
 import { EmbeddedSectionsEditor } from '@/components/page-builder/editor/EmbeddedSectionsEditor';
 import { HomePagePreviewModal } from '@/components/admin/homepage/HomePagePreviewModal';
+import { FeedSectionCard } from '@/components/admin/shared/FeedSectionCard';
 import { useToast } from '@/components/ui/Toast';
 import { validateTestimonials } from '@/lib/homepage/testimonials';
 import { homepageService } from '@/services/homepage-service';
 import { HomePageConfig, DEFAULT_HOMEPAGE_CONFIG } from '@/lib/types/homepage';
-import { Eye } from 'lucide-react';
+import { resolveHomeSectionOrder } from '@/lib/homepage/section-order';
+import { Eye, MapPin, Newspaper } from 'lucide-react';
+import type { PinnedSlot } from '@/components/page-builder/editor/EmbeddedSectionsEditor';
+import type { PageSection } from '@/lib/page-builder/types';
 
 export default function AdminHomePage() {
   const [config, setConfig] = useState<HomePageConfig>(DEFAULT_HOMEPAGE_CONFIG);
@@ -88,9 +92,100 @@ export default function AdminHomePage() {
     }
   };
 
+  // A custom page section has no backend row of its own — it lives only inside this screen's own config
+  // blob. Deleting one still needs to feel immediate (not silently reverted by a refresh before the page's
+  // own Save), so this saves the whole blob right away instead of waiting for the admin to click Save.
+  const [deleteSectionTarget, setDeleteSectionTarget] = useState<PageSection | null>(null);
+  const [deletingSection, setDeletingSection] = useState(false);
+
+  const confirmDeleteSection = async () => {
+    if (!deleteSectionTarget) return;
+    const target = deleteSectionTarget;
+    setDeletingSection(true);
+    try {
+      const nextConfig: HomePageConfig = {
+        ...config,
+        customSections: config.customSections.filter((s) => s.id !== target.id),
+        sectionOrder: config.sectionOrder.filter((id) => id !== target.id),
+      };
+      await homepageService.saveHomepageConfig(nextConfig);
+      setConfig(nextConfig);
+      savedSnapshot.current = JSON.stringify(nextConfig);
+      setDeleteSectionTarget(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('home.sections.deleteFailed'));
+    } finally {
+      setDeletingSection(false);
+    }
+  };
+
   if (loading) {
     return <><div className="p-8 text-center text-zinc-500 font-medium"><T id="home.loading" /></div></>;
   }
+
+  const setOrder = (sectionOrder: string[]) => setConfig((current) => ({ ...current, sectionOrder }));
+  const order = resolveHomeSectionOrder(config.sectionOrder, config.customSections);
+
+  const pinned: PinnedSlot[] = [
+    { key: 'hero', label: 'Homepage hero', content: <HeroSectionEditor hero={config.hero} onChange={(hero) => setConfig({ ...config, hero })} /> },
+    {
+      key: 'recommendedModels',
+      label: 'Recommended models',
+      content: (
+        <FeaturedModelsEditor
+          models={config.recommendedModels}
+          onChange={(recommendedModels) => setConfig((current) => ({ ...current, recommendedModels }))}
+        />
+      ),
+    },
+    {
+      key: 'categories',
+      label: 'Category lineup',
+      content: <LineupCategoriesEditor categories={config.categories} onChange={(categories) => setConfig({ ...config, categories })} />,
+    },
+    {
+      key: 'serviceSupport',
+      label: 'Service & support',
+      content: (
+        <FeedSectionCard
+          labelId="home.serviceSupportLabel"
+          hintId="home.serviceSupportHint"
+          manageHref="/admin/locations"
+          icon={MapPin}
+          visible={config.visibility.showServiceSupport}
+          onVisibleChange={(showServiceSupport) => setConfig((current) => ({ ...current, visibility: { ...current.visibility, showServiceSupport } }))}
+        />
+      ),
+    },
+    {
+      key: 'testimonials',
+      label: 'Testimonials',
+      content: (
+        <TestimonialsEditor
+          testimonials={config.testimonials}
+          onChange={(update) => setConfig((current) => ({ ...current, testimonials: update(current.testimonials) }))}
+          visible={config.visibility.showVoices}
+          onVisibleChange={(showVoices) => setConfig((current) => ({ ...current, visibility: { ...current.visibility, showVoices } }))}
+          errors={testimonialErrors}
+          showErrors={showTestimonialErrors}
+        />
+      ),
+    },
+    {
+      key: 'news',
+      label: 'News',
+      content: (
+        <FeedSectionCard
+          labelId="home.newsLabel"
+          hintId="home.newsHint"
+          manageHref="/admin/news"
+          icon={Newspaper}
+          visible={config.visibility.showNews}
+          onVisibleChange={(showNews) => setConfig((current) => ({ ...current, visibility: { ...current.visibility, showNews } }))}
+        />
+      ),
+    },
+  ];
 
   return (
     <>
@@ -103,13 +198,12 @@ export default function AdminHomePage() {
           loadError={loadError}
           onRetry={fetchConfig}
           onReset={handleReset}
-          viewHref="/"
           disabledSaveTitle={t('home.loadFailed')}
         >
           <button
             type="button"
             onClick={() => setShowPreview(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs uppercase tracking-wider rounded-lg transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs rounded-lg transition-all cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" /> <T id="home.preview" />
           </button>
@@ -121,32 +215,15 @@ export default function AdminHomePage() {
           </p>
         )}
 
-        {/* 1. Hero Section Management */}
-        <HeroSectionEditor hero={config.hero} onChange={(hero) => setConfig({ ...config, hero })} />
-
-        {/* 2. Featured Models Section Management */}
-        <FeaturedModelsEditor
-          models={config.recommendedModels}
-          onChange={(recommendedModels) => setConfig((current) => ({ ...current, recommendedModels }))}
-        />
-
-        {/* 3. Category Lineup Section Management */}
-        <LineupCategoriesEditor categories={config.categories} onChange={(categories) => setConfig({ ...config, categories })} />
-
-        {/* 4. Testimonials ("Community - Voices of the Continent") */}
-        <TestimonialsEditor
-          testimonials={config.testimonials}
-          onChange={(update) => setConfig((current) => ({ ...current, testimonials: update(current.testimonials) }))}
-          visible={config.visibility.showVoices}
-          onVisibleChange={(showVoices) => setConfig((current) => ({ ...current, visibility: { ...current.visibility, showVoices } }))}
-          errors={testimonialErrors}
-          showErrors={showTestimonialErrors}
-        />
-
-        {/* 5. Additional sections, from the same library as /admin/pages */}
+        {/* Every homepage block — built-in and custom — in one drag-to-reorder list. */}
         <EmbeddedSectionsEditor
+          title={<T id="home.sectionsTitle" />}
+          pinned={pinned}
+          order={order}
+          onOrderChange={setOrder}
           sections={config.customSections}
           onChange={(customSections) => setConfig((current) => ({ ...current, customSections }))}
+          onRequestDelete={setDeleteSectionTarget}
         />
 
         <HomePagePreviewModal
@@ -164,6 +241,17 @@ export default function AdminHomePage() {
           description={t('home.resetText')}
           confirmLabel={<T id="home.resetConfirm" />}
           expectedConfirmationName="RESET"
+        />
+
+        <ActionModal
+          isOpen={!!deleteSectionTarget}
+          onClose={() => setDeleteSectionTarget(null)}
+          onConfirm={confirmDeleteSection}
+          variant="danger"
+          title={t('home.sections.confirmDelete')}
+          description={t('home.sections.confirmDeleteText')}
+          confirmLabel={<T id="home.sections.deleteConfirm" />}
+          isLoading={deletingSection}
         />
       </form>
     </>

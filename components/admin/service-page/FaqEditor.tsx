@@ -6,13 +6,15 @@ import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { CollapsibleCard } from '@/components/admin/shared/CollapsibleCard';
 import { LanguageTabs, suffixOf, type AdminLang } from '@/components/admin/shared/LanguageTabs';
-import { addFaq, createEmptyFaq, moveFaq, removeFaq } from '@/lib/service-page/faq';
+import { addFaq, createEmptyFaq, moveFaq } from '@/lib/service-page/faq';
 import { ServiceFaqItem } from '@/lib/types/service-page';
 import type { AdminKey } from '@/lib/i18n/admin/catalog';
 
 interface FaqEditorProps {
   faqs: ServiceFaqItem[];
   onChange: (faqs: ServiceFaqItem[]) => void;
+  /** Delete needs confirmation and, for an already-saved FAQ, an immediate backend call — the parent owns that flow. */
+  onRequestRemove: (faq: ServiceFaqItem) => void;
 }
 
 const LABEL_BY_LANG: Record<'question' | 'answer', Record<AdminLang, AdminKey>> = {
@@ -22,7 +24,7 @@ const LABEL_BY_LANG: Record<'question' | 'answer', Record<AdminLang, AdminKey>> 
 
 const INPUT = 'w-full px-3 py-2 border border-zinc-200 rounded-xl bg-white text-xs';
 
-export const FaqEditor: React.FC<FaqEditorProps> = ({ faqs, onChange }) => {
+export const FaqEditor: React.FC<FaqEditorProps> = ({ faqs, onChange, onRequestRemove }) => {
   const { t } = useAdminText();
   const [lang, setLang] = useState<AdminLang>('en');
   const suffix = suffixOf(lang);
@@ -65,7 +67,7 @@ export const FaqEditor: React.FC<FaqEditorProps> = ({ faqs, onChange }) => {
                   <button type="button" onClick={() => onChange(moveFaq(faqs, faq.id, 'down'))} disabled={index === faqs.length - 1} aria-label={t('servicePage.faq.moveDown')} className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200/70 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
                     <ArrowDown className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => onChange(removeFaq(faqs, faq.id))} aria-label={t('servicePage.faq.remove', { number: index + 1 })} className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 cursor-pointer">
+                  <button type="button" onClick={() => onRequestRemove(faq)} aria-label={t('servicePage.faq.remove', { number: index + 1 })} className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 cursor-pointer">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>

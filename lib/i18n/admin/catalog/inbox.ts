@@ -53,6 +53,8 @@ export const inbox = {
       users: ['Users', '用户'],
       notifications: ['Notifications', '通知'],
       navigation: ['Menu items', '菜单项'],
+      locations: ['Locations', '网点'],
+      services: ['Service Page', '服务页面'],
     },
     columns: {
       name: ['Original name / title', '原名称 / 标题'],

@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   experimental: {
     proxyClientMaxBodySize: "100mb",
+    agentUpgrade: "security",
   },
   async headers() {
     return [

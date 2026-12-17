@@ -5,7 +5,7 @@ export const news = {
   news: {
     title: ['News & articles management', '新闻与文章管理'],
     subtitle: ['Publish and organise brand stories, product launches and press releases.', '发布并整理品牌故事、新品发布和新闻稿。'],
-    create: ['Create article', '创建文章'],
+    create: ['Create', '创建'],
     loadFailed: ['Failed to load news articles', '无法加载新闻文章'],
     statusFailed: ['Failed to update publish status', '无法更新发布状态'],
     deleteFailed: ['Failed to delete news article', '无法删除新闻文章'],
@@ -60,6 +60,8 @@ export const news = {
       needBody: ['The English article content cannot be empty.', '英文文章内容不能为空。'],
       saveFailed: ['Failed to save the article.', '保存文章失败。'],
       loading: ['Loading article…', '正在加载文章…'],
+      preview: ['Preview', '预览'],
+      previewTitle: ['Preview (not yet saved)', '预览（尚未保存）'],
     },
     cover: {
       alt: ['Cover banner', '封面横幅'],

@@ -19,9 +19,14 @@ export function resolveFaq(faq: ServiceFaqItem, locale: string): { question: str
   return { question: pick(faq, 'question', locale), answer: pick(faq, 'answer', locale) };
 }
 
+/**
+ * A client-only placeholder id — deliberately non-numeric (prefixed), since the backend's real ids
+ * are plain numeric strings; the save mapping relies on that to tell "new" rows (sent with no id, so
+ * the backend creates one) apart from existing ones (sent with their id, to update).
+ */
 export function createEmptyFaq(): ServiceFaqItem {
-  const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now());
-  return { id, questionEn: '', answerEn: '' };
+  const unique = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now());
+  return { id: `new-${unique}`, questionEn: '', answerEn: '' };
 }
 
 export function addFaq(faqs: ServiceFaqItem[], faq: ServiceFaqItem = createEmptyFaq()): ServiceFaqItem[] {

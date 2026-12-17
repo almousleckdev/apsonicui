@@ -41,7 +41,6 @@ export const common = {
   required: ['required', '必填'],
   optional: ['optional', '选填'],
   more: ['More', '更多'],
-  view: ['View', '查看'],
   open: ['Open', '打开'],
   upload: ['Upload', '上传'],
   uploading: ['Uploading…', '上传中…'],

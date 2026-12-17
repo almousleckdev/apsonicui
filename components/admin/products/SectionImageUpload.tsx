@@ -24,6 +24,7 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
   const { toast } = useToast();
   const { t } = useAdminText();
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const isVideo = value?.match(/\.(mp4|webm|ogg|mov)$/i) || value?.startsWith('data:video');
@@ -32,8 +33,9 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setProgress(0);
     try {
-      const res = await mediaService.uploadFile(file);
+      const res = await mediaService.uploadFile(file, setProgress);
       if (res?.fileUrl) {
         onChange(res.fileUrl);
         toast.success(t('products.upload.done'));
@@ -42,6 +44,7 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
       toast.error(t('products.upload.failed', { reason: err instanceof Error ? err.message : String(err) }));
     } finally {
       setUploading(false);
+      setProgress(null);
       e.target.value = '';
     }
   };
@@ -64,7 +67,7 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
           ) : (
             <Upload className="w-3.5 h-3.5" />
           )}
-          <span><T id={uploading ? 'products.upload.uploading' : 'products.upload.button'} /></span>
+          <span>{uploading && progress !== null ? `${progress}%` : <T id="products.upload.button" />}</span>
         </button>
         <input 
           type="file" 

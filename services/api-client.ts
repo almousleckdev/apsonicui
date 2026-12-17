@@ -10,7 +10,7 @@ const getBaseUrl = () => {
   return '/api/v1';
 };
 
-const BASE_URL = getBaseUrl();
+export const BASE_URL = getBaseUrl();
 const DEFAULT_TIMEOUT_MS = 30000;
 const IS_SERVER = typeof window === 'undefined';
 // Retrying on the server only delays the page render (the sleep happens while the visitor waits).

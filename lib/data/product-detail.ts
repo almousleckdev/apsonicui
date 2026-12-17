@@ -22,10 +22,23 @@ export interface KeyFeatureMetric {
   suffix?: string;
 }
 
+export interface PerformanceCard {
+  image: string;
+  label?: string;
+  /** The big, bold stat shown on the card — admin types the whole thing, e.g. "180cc" or "2100N ×4". */
+  highlight?: string;
+  /** A short secondary line, e.g. "Maximum laden mass" or "and foldable". */
+  note?: string;
+}
+
 export interface KeyFeatureItem {
   title: string;
+  /** Shown under the title only in text+image mode (title set and no baked-in graphic text). */
+  subtitle?: string;
   /** Absent when the admin hasn't uploaded a performance image (no stock-photo fallback). */
   image?: string;
+  /** A grid of feature cards (image + label + stat), shown instead of a single image when non-empty. */
+  cards?: PerformanceCard[];
   tall?: boolean;
   layout: 'below' | 'inline-top' | 'bottom-left' | 'bottom-right';
   label?: string;

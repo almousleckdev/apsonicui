@@ -9,7 +9,6 @@ import {
   type PanInfo,
 } from "framer-motion";
 import { useCarousel } from "@/hooks/useCarousel";
-import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ENTERPRISE_EASE, PREMIUM_SPRING } from "@/lib/constants/animations";
 import { CAROUSEL_CONFIG } from "@/lib/constants";
 import type { ProductStorySplitContent } from "@/lib/data/product-detail";
@@ -63,31 +62,36 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
       onMouseEnter={pause}
       onMouseLeave={resume}
     >
-      {/* Decorative background shape, admin-uploaded per product */}
+      {/* Decorative background, admin-uploaded per product — a graphic (e.g. a flame/wave motif) that
+          bleeds in from the bottom-left corner, the way the reference design places it, rather than a
+          full-bleed wash: object-contain keeps its real shape instead of stretching or cropping it. */}
       {background && (
-        <motion.div
-          animate={reduceMotion ? undefined : { y: [0, -14, 0] }}
-          transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
-          className="pointer-events-none absolute bottom-0 left-0 w-95 select-none sm:w-130 opacity-40"
-        >
-          <Image 
-            src={background} 
-            alt="" 
-            width={380}
-            height={380}
-            priority={false} 
-          />
-        </motion.div>
+        <div className="pointer-events-none absolute -bottom-6 left-0 z-0 h-[70%] w-full max-w-xl opacity-70 sm:max-w-2xl">
+          <Image src={background} alt="" fill className="object-contain object-left-bottom" priority={false} />
+        </div>
       )}
 
-      <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader title={title} description={description} align="center" light />
-      </div>
+      {/* A custom, lighter header rather than the shared all-caps SectionHeader — the reference design here
+          uses title case and a lighter weight, and this section's look shouldn't ripple into every other
+          section that shares that component. */}
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8"
+      >
+        <h2 className="text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">{title}</h2>
+        {description && (
+          <p className="mx-auto mt-5 max-w-2xl text-sm font-medium leading-relaxed text-zinc-500 sm:text-base">
+            {description}
+          </p>
+        )}
+      </motion.div>
 
-      <div className="relative mt-4 h-70 w-full sm:h-100 lg:h-120">
+      <div className="relative mt-4 h-72 w-full sm:h-96 lg:h-[28rem]">
         {/* Next variant peeking in from the right edge */}
         {canSwipe && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full max-w-4xl translate-x-[55%] opacity-25 sm:translate-x-[50%]">
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full max-w-3xl translate-x-[55%] opacity-25 sm:translate-x-[50%]">
             <Image
               src={next.image || "/categories/弯梁车/AP110-A PLUS(白).png"}
               alt=""
@@ -100,7 +104,7 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
 
         {/* Active variant - draggable on touch/mouse to swipe between colors */}
         <motion.div
-          className="relative z-10 mx-auto h-full w-full max-w-4xl"
+          className="relative z-10 mx-auto h-full w-full max-w-3xl"
           drag={canSwipe ? "x" : false}
           dragElastic={0.15}
           dragConstraints={{ left: 0, right: 0 }}

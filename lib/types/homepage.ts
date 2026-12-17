@@ -1,4 +1,5 @@
 import type { PageSection } from '@/lib/page-builder/types';
+import { HOME_FIXED_SECTION_KEYS } from '@/lib/homepage/section-order';
 
 export interface HomeHeroConfig {
   taglineZh?: string;
@@ -72,8 +73,13 @@ export interface HomePageConfig {
   categories: HomeCategoryItem[];
   testimonials: HomeTestimonialItem[];
   visibility: HomePageSectionVisibility;
-  /** Free-form page-builder sections, rendered after the fixed sections above. Same library as /admin/pages. */
+  /** Free-form page-builder sections, interleaved with the fixed sections per {@link sectionOrder}. Same library as /admin/pages. */
   customSections: PageSection[];
+  /**
+   * Display order of every homepage block: the fixed keys in {@link HOME_FIXED_SECTION_KEYS} plus each
+   * custom section's id, so the admin can drag any of them — built-in or free-form — into any order.
+   */
+  sectionOrder: string[];
 }
 
 export const DEFAULT_HOMEPAGE_CONFIG: HomePageConfig = {
@@ -156,4 +162,5 @@ export const DEFAULT_HOMEPAGE_CONFIG: HomePageConfig = {
     showNews: true,
   },
   customSections: [],
+  sectionOrder: [...HOME_FIXED_SECTION_KEYS],
 };

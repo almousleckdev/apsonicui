@@ -1,8 +1,14 @@
 import type { ServiceLocation } from '@/lib/types/service-location';
 import type { Store } from '@/lib/types/store';
 
+/**
+ * A client-only placeholder id for a location not yet saved — deliberately non-numeric (prefixed), since
+ * the backend's real ids are plain numeric strings; the save mapping relies on that to tell "new" rows
+ * (sent with no id, so the backend creates one) apart from existing ones (sent with their id, to update).
+ */
 function newId(): string {
-  return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now());
+  const unique = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now());
+  return `new-${unique}`;
 }
 
 export function createEmptyLocation(): ServiceLocation {

@@ -15,6 +15,7 @@ import { useSiteNavigation } from '@/hooks/useSiteNavigation';
 import { toSiteItems, type SiteNavItem } from '@/lib/navigation/site';
 import type { Locale } from '@/lib/page-builder/types';
 import { cn } from '@/lib/utils';
+import { useTransparentHeaderFlag } from '@/context/PageChromeContext';
 
 const DROPDOWN_CLOSE_DELAY = 150;
 
@@ -38,9 +39,13 @@ export const Header: React.FC = () => {
   ];
   const navItems = published?.configured ? toSiteItems(published.items, locale as Locale) : builtIn;
 
-  // Any page with its own full-bleed cinematic hero gets a see-through header on load, like the
-  // home page, so the header doesn't hide the top of that hero's background image.
-  const isTransparentPage = pathname === '/' || pathname === '/contact' || pathname === '/services' || pathname.startsWith('/services/');
+  // A page built from the page builder (PageRenderer) declares this itself, via useSetTransparentHeader,
+  // whenever its first visible section is a full-bleed hero — see PageRenderer's headerOffset, which
+  // skips the same hero to avoid double-counting the header's height. The hardcoded paths below are the
+  // site's own hand-built pages (home, contact, services), which do not go through PageRenderer.
+  const contentWantsTransparentHeader = useTransparentHeaderFlag();
+  const isTransparentPage =
+    pathname === '/' || pathname === '/contact' || pathname === '/services' || pathname.startsWith('/services/') || contentWantsTransparentHeader;
 
   const { isScrolled, isVisible } = useScrollDirection({
     scrolledThreshold: 60,

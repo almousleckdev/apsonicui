@@ -215,7 +215,7 @@ export default function AdminCategoriesPage() {
             type="button"
             onClick={() => setGroupForm({ group: null })}
             disabled={groups.length >= PRODUCT_MENU_LIMITS.maxGroups}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-2xs font-bold bg-zinc-900 text-white hover:bg-zinc-700 disabled:opacity-50 cursor-pointer sm:ml-2"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-2xs font-bold uppercase tracking-wider bg-brand-green text-white hover:bg-green-700 disabled:opacity-50 cursor-pointer sm:ml-2"
           >
             <Plus className="w-3.5 h-3.5" /> <T id="categories.addGroup" />
           </button>

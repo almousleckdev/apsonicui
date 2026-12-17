@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { bypassImageOptimizer } from '@/lib/media/safe-path';
-import { Film, ImageIcon, Link2, Loader2, Upload, X } from 'lucide-react';
+import { FileText, Film, ImageIcon, Link2, Loader2, Upload, X } from 'lucide-react';
 import { mediaService } from '@/services/media';
 import { useToast } from '@/components/ui/Toast';
 import { T } from '@/components/admin/T';
@@ -19,7 +19,8 @@ interface Props {
 }
 
 const isVideo = (v?: string) => !!v && /\.(mp4|webm|ogg|mov)$/i.test(v);
-const isRenderable = (v?: string) => !!v && (v.startsWith('/') || v.startsWith('http')) && !v.startsWith('//');
+const isDocument = (v?: string) => !!v && /\.(pdf|docx?|xlsx?|csv)$/i.test(v);
+const isRenderable = (v?: string) => !!v && (v.startsWith('/') || v.startsWith('http')) && !v.startsWith('//') && !isVideo(v) && !isDocument(v);
 
 /** One-line upload control: small thumbnail, file name and a button, instead of a large preview box. */
 export function CompactMediaField({ label, value, onChange, accept = 'image/*', allowAddress = false }: Props) {
@@ -27,6 +28,7 @@ export function CompactMediaField({ label, value, onChange, accept = 'image/*', 
   const { t } = useAdminText();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [typing, setTyping] = useState(false);
   const [address, setAddress] = useState('');
 
@@ -35,8 +37,9 @@ export function CompactMediaField({ label, value, onChange, accept = 'image/*', 
     e.target.value = '';
     if (!file) return;
     setUploading(true);
+    setProgress(0);
     try {
-      const res = await mediaService.uploadFile(file);
+      const res = await mediaService.uploadFile(file, setProgress);
       if (res?.fileUrl) {
         onChange(res.fileUrl);
         toast.success(t('media.uploaded'));
@@ -45,6 +48,7 @@ export function CompactMediaField({ label, value, onChange, accept = 'image/*', 
       toast.error(t('media.uploadFailed', { reason: err instanceof Error ? err.message : String(err) }));
     } finally {
       setUploading(false);
+      setProgress(null);
     }
   };
 
@@ -63,6 +67,8 @@ export function CompactMediaField({ label, value, onChange, accept = 'image/*', 
         <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 flex items-center justify-center">
           {value && isVideo(value) ? (
             <Film className="w-5 h-5 text-zinc-400" />
+          ) : value && isDocument(value) ? (
+            <FileText className="w-5 h-5 text-zinc-400" />
           ) : value && isRenderable(value) ? (
             <Image src={value} alt="" fill sizes="64px" unoptimized={bypassImageOptimizer(value)} className="object-contain p-0.5" />
           ) : (
@@ -88,7 +94,7 @@ export function CompactMediaField({ label, value, onChange, accept = 'image/*', 
           className="inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-2xs font-bold text-zinc-700 disabled:opacity-60 cursor-pointer"
         >
           {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-          <T id={value ? 'common.replace' : 'common.upload'} />
+          {uploading && progress !== null ? `${progress}%` : <T id={value ? 'common.replace' : 'common.upload'} />}
         </button>
         <input ref={input} type="file" accept={accept} onChange={upload} className="hidden" />
       </div>

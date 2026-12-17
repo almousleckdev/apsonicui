@@ -46,10 +46,18 @@ async function resolveProductDetail(
       };
 
       // 2. Key Features Section
+      const performanceCards = (liveDetail.performanceCards ?? []).map((card) => ({
+        image: card.imageUrl,
+        label: resolveProductText({ en: card.label, fr: card.labelFr, zh: card.labelZh }, locale),
+        highlight: resolveProductText({ en: card.highlight, fr: card.highlightFr, zh: card.highlightZh }, locale),
+        note: resolveProductText({ en: card.note, fr: card.noteFr, zh: card.noteZh }, locale),
+      }));
       const keyFeatures = [
         {
-          title: "Superior Performance & Stability",
+          title: resolveProductText({ en: liveDetail.performanceTitle, fr: liveDetail.performanceTitleFr, zh: liveDetail.performanceTitleZh }, locale),
+          subtitle: resolveProductText({ en: liveDetail.performanceSubtitle, fr: liveDetail.performanceSubtitleFr, zh: liveDetail.performanceSubtitleZh }, locale),
           image: liveDetail.performanceImageUrl,
+          cards: performanceCards,
           layout: "below" as const,
         },
       ];
@@ -214,7 +222,7 @@ export default async function ProductDetailPage({
 
       {/* 7. Additional sections (managed in the admin: Products > a product's "Additional sections" tab) */}
       {content.customSections.length > 0 && (
-        <PageRenderer document={{ schemaVersion: 1, meta: {}, seo: {}, sections: content.customSections }} locale={locale as Locale} />
+        <PageRenderer document={{ schemaVersion: 1, meta: {}, seo: {}, sections: content.customSections }} locale={locale as Locale} standalone={false} />
       )}
     </main>
   );

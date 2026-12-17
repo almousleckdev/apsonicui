@@ -9,18 +9,31 @@ import { useAdminText } from '@/context/AdminTextContext';
 import { SectionIcon } from '../renderer/registry';
 import type { SectionDefinition } from '@/lib/page-builder/types';
 
+interface PositionOption {
+  value: number;
+  label: string;
+}
+
 interface Props {
   definitions: SectionDefinition[];
   /** Where the new section will go, described for the heading ("after Hero banner", "at the end"). */
   positionLabel: string;
   onPick: (type: string) => void;
   onClose: () => void;
+  /** The full-screen Pages editor floats this as a drawer with drag-to-outline support. Anywhere else
+   *  (an admin form's own "Additional sections" list) it should sit in the normal page flow instead. */
+  inline?: boolean;
+  /** Inline mode only: every slot the new section could land in, so the admin can pick one directly
+   *  instead of having to select a row in the outline first. */
+  positionOptions?: PositionOption[];
+  position?: number;
+  onPositionChange?: (position: number) => void;
 }
 
 const CATEGORY_ORDER = ['Banners', 'Content', 'Media', 'Showcase', 'Social proof', 'Conversion', 'Layout'];
 
-/** The section library: click a card to insert it, or drag it onto the outline on the left. */
-export function AddSectionPanel({ definitions, positionLabel, onPick, onClose }: Props) {
+/** The section library: click a card to insert it, or (in the full editor) drag it onto the outline on the left. */
+export function AddSectionPanel({ definitions, positionLabel, onPick, onClose, inline = false, positionOptions, position, onPositionChange }: Props) {
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const { t, server } = useAdminText();
@@ -43,14 +56,37 @@ export function AddSectionPanel({ definitions, positionLabel, onPick, onClose }:
   }, [definitions, query, server]);
 
   return (
-    <div role="dialog" aria-label={t('editor.library.title')} className="absolute inset-y-0 left-0 z-30 flex w-[420px] max-w-full flex-col border-r border-zinc-200 bg-white shadow-2xl">
+    <div
+      role={inline ? undefined : 'dialog'}
+      aria-label={inline ? undefined : t('editor.library.title')}
+      className={cn(
+        'flex flex-col bg-white',
+        inline
+          ? 'max-h-[460px] rounded-xl border border-zinc-200'
+          : 'absolute inset-y-0 left-0 z-30 w-[420px] max-w-full border-r border-zinc-200 shadow-2xl',
+      )}
+    >
       <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
         <div>
           <h2 className="text-sm font-extrabold text-zinc-900"><T id="editor.library.title" /></h2>
-          <p className="text-2xs text-zinc-500">{t('editor.library.hint', { position: positionLabel })}</p>
+          <p className="text-2xs text-zinc-500">{t(inline ? 'editor.library.hintInline' : 'editor.library.hint', { position: positionLabel })}</p>
         </div>
         <button type="button" onClick={onClose} aria-label={t('common.close')} className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800"><X className="h-4 w-4" /></button>
       </div>
+      {inline && positionOptions && positionOptions.length > 0 && onPositionChange && (
+        <div className="border-b border-zinc-200 px-4 py-2.5">
+          <label className="mb-1 block text-2xs font-bold text-zinc-500">{t('pageSections.position')}</label>
+          <select
+            value={position}
+            onChange={(e) => onPositionChange(Number(e.target.value))}
+            className="w-full rounded-lg border border-zinc-200 bg-white py-1.5 px-2 text-xs font-semibold text-zinc-800 focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/20"
+          >
+            {positionOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="border-b border-zinc-200 p-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden />
@@ -63,8 +99,8 @@ export function AddSectionPanel({ definitions, positionLabel, onPick, onClose }:
         {groups.map(([category, items]) => (
           <section key={category}>
             <h3 className="mb-2 text-2xs font-extrabold uppercase tracking-[0.15em] text-zinc-400"><TServer text={category} /></h3>
-            <ul className="grid grid-cols-2 gap-2">
-              {items.map((d) => <LibraryCard key={d.type} definition={d} onPick={onPick} />)}
+            <ul className={cn('grid gap-2', inline ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2')}>
+              {items.map((d) => <LibraryCard key={d.type} definition={d} onPick={onPick} draggable={!inline} />)}
             </ul>
           </section>
         ))}
@@ -73,12 +109,12 @@ export function AddSectionPanel({ definitions, positionLabel, onPick, onClose }:
   );
 }
 
-function LibraryCard({ definition, onPick }: { definition: SectionDefinition; onPick: (type: string) => void }) {
+function LibraryCard({ definition, onPick, draggable }: { definition: SectionDefinition; onPick: (type: string) => void; draggable: boolean }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `lib:${definition.type}`, data: { kind: 'library', type: definition.type } });
   return (
     <li>
-      <button ref={setNodeRef} type="button" {...attributes} {...listeners} onClick={() => onPick(definition.type)}
-        className={cn('flex h-full w-full cursor-grab touch-none flex-col items-start gap-2 rounded-xl border border-zinc-200 bg-white p-3 text-left transition-all hover:border-brand-green hover:shadow-md active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-brand-green', isDragging && 'opacity-40')}>
+      <button ref={draggable ? setNodeRef : undefined} type="button" {...(draggable ? attributes : {})} {...(draggable ? listeners : {})} onClick={() => onPick(definition.type)}
+        className={cn('flex h-full w-full flex-col items-start gap-2 rounded-xl border border-zinc-200 bg-white p-3 text-left transition-all hover:border-brand-green hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-green', draggable && 'cursor-grab touch-none active:cursor-grabbing', draggable && isDragging && 'opacity-40')}>
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-green/10 text-brand-green"><SectionIcon type={definition.type} className="h-4 w-4" /></span>
         <span className="text-xs font-extrabold text-zinc-900"><TServer text={definition.label} /></span>
         <span className="line-clamp-2 text-2xs leading-snug text-zinc-500"><TServer text={definition.description} /></span>

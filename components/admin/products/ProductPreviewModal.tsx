@@ -45,8 +45,21 @@ export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen
     rider: formData.heroImageUrl,
   };
 
+  const performanceCards = (formData.performanceCards ?? []).map((card) => ({
+    image: card.imageUrl,
+    label: resolveProductText({ en: card.label, fr: card.labelFr, zh: card.labelZh }, locale),
+    highlight: resolveProductText({ en: card.highlight, fr: card.highlightFr, zh: card.highlightZh }, locale),
+    note: resolveProductText({ en: card.note, fr: card.noteFr, zh: card.noteZh }, locale),
+  }));
+
   const keyFeatures = [
-    { title: 'Superior Performance & Stability', image: formData.performanceImageUrl, layout: 'below' as const },
+    {
+      title: resolveProductText({ en: formData.performanceTitle, fr: formData.performanceTitleFr, zh: formData.performanceTitleZh }, locale),
+      subtitle: resolveProductText({ en: formData.performanceSubtitle, fr: formData.performanceSubtitleFr, zh: formData.performanceSubtitleZh }, locale),
+      image: formData.performanceImageUrl,
+      cards: performanceCards,
+      layout: 'below' as const,
+    },
   ];
 
   const storySplit = {
@@ -133,6 +146,7 @@ export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen
                   <PageRenderer
                     document={{ schemaVersion: 1, meta: {}, seo: {}, sections: formData.customSections ?? [] }}
                     locale={locale as Locale}
+                    standalone={false}
                   />
                 )}
               </main>

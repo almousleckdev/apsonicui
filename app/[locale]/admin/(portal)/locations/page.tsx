@@ -4,12 +4,13 @@ import { useAdminText } from '@/context/AdminTextContext';
 import { ActionModal } from '@/components/admin/ActionModal';
 import { AdminFormToolbar } from '@/components/admin/shared/AdminFormToolbar';
 
-import React, { useRef, useState, useEffect } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
+import { ArrowDown, ArrowUp, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
-import { serviceLocationService } from '@/services/service-location-service';
+import { isPersistedId, serviceLocationService } from '@/services/service-location-service';
 import { addLocation, createEmptyLocation, moveLocation, removeLocation, resolvedShowOnHomepage } from '@/lib/service-location/location';
 import { ServiceLocation, ServiceLocationType } from '@/lib/types/service-location';
+import { LocationsPreviewModal } from '@/components/admin/service-page/LocationsPreviewModal';
 import type { AdminKey } from '@/lib/i18n/admin/catalog';
 
 const INPUT = 'w-full px-3 py-2 border border-zinc-200 rounded-xl bg-white text-xs';
@@ -25,6 +26,9 @@ export default function AdminLocationsPage() {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [query, setQuery] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<ServiceLocation | null>(null);
   const savedSnapshot = useRef(JSON.stringify([] as ServiceLocation[]));
   const { toast } = useToast();
   const { t } = useAdminText();
@@ -53,12 +57,48 @@ export default function AdminLocationsPage() {
   const updateLocation = <K extends keyof ServiceLocation>(id: string, field: K, value: ServiceLocation[K]) =>
     setLocations((current) => current.map((l) => (l.id === id ? { ...l, [field]: value } : l)));
 
+  const [deleting, setDeleting] = useState(false);
+
+  const confirmDeleteLocation = async () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    // A location the admin just added locally has nothing to delete on the backend yet.
+    if (!isPersistedId(target.id)) {
+      setLocations((current) => removeLocation(current, target.id));
+      setDeleteTarget(null);
+      return;
+    }
+    setDeleting(true);
+    try {
+      await serviceLocationService.deleteServiceLocation(target.id);
+      setLocations((current) => {
+        const next = removeLocation(current, target.id);
+        savedSnapshot.current = JSON.stringify(next);
+        return next;
+      });
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('serviceLocations.deleteFailed'));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const visibleLocations = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return locations;
+    return locations.filter((l) => [l.name, l.city, l.country, l.address].some((v) => (v || '').toLowerCase().includes(q)));
+  }, [locations, query]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loadError) return;
     try {
-      await serviceLocationService.saveServiceLocations(locations);
-      savedSnapshot.current = JSON.stringify(locations);
+      // The saved rows carry real backend ids now (a newly-added row had only a client-side placeholder),
+      // so local state must adopt them — otherwise deleting that row right after Save would silently no-op.
+      const saved = await serviceLocationService.saveServiceLocations(locations);
+      setLocations(saved);
+      savedSnapshot.current = JSON.stringify(saved);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
@@ -93,9 +133,15 @@ export default function AdminLocationsPage() {
         loadError={loadError}
         onRetry={fetchLocations}
         onReset={() => setShowResetModal(true)}
-        viewHref="/services"
         disabledSaveTitle={t('serviceLocations.loadFailed')}
       >
+        <button
+          type="button"
+          onClick={() => setShowPreview(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs rounded-lg transition-all cursor-pointer"
+        >
+          <Eye className="w-3.5 h-3.5" /> <T id="serviceLocations.preview" />
+        </button>
         <button
           type="button"
           onClick={() => setLocations((current) => addLocation(current, createEmptyLocation()))}
@@ -111,6 +157,32 @@ export default function AdminLocationsPage() {
         </p>
       )}
 
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('serviceLocations.search')}
+          aria-label={t('serviceLocations.search')}
+          className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-9 pr-3 text-xs focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/20"
+        />
+      </div>
+
+      <LocationsPreviewModal isOpen={showPreview} onClose={() => setShowPreview(false)} locations={locations} />
+
+      <ActionModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteLocation}
+        variant="danger"
+        title={t('serviceLocations.confirmDelete')}
+        description={t('serviceLocations.confirmDeleteText', { name: deleteTarget?.name || '' })}
+        confirmLabel={<T id="serviceLocations.deleteConfirm" />}
+        expectedConfirmationName={deleteTarget?.name}
+        isLoading={deleting}
+      />
+
       <ActionModal
         isOpen={showResetModal}
         onClose={() => setShowResetModal(false)}
@@ -122,12 +194,18 @@ export default function AdminLocationsPage() {
         expectedConfirmationName="RESET"
       />
 
+      {query.trim() && visibleLocations.length === 0 && (
+        <p className="text-2xs text-zinc-400 px-1"><T id="serviceLocations.searchNoMatch" values={{ query: query.trim() }} /></p>
+      )}
+
       <ul className="space-y-3">
-        {locations.map((location, index) => (
+        {visibleLocations.map((location, visibleIndex) => {
+          const index = locations.findIndex((l) => l.id === location.id);
+          return (
           <li key={location.id} className="rounded-2xl border border-zinc-200/80 bg-white p-4">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-2xs font-extrabold uppercase tracking-widest text-zinc-400">
-                <T id="serviceLocations.item" values={{ number: index + 1 }} />
+                <T id="serviceLocations.item" values={{ number: visibleIndex + 1 }} />
               </span>
               <div className="flex items-center gap-1">
                 <button type="button" onClick={() => setLocations((current) => moveLocation(current, location.id, 'up'))} disabled={index === 0} aria-label={t('serviceLocations.moveUp')} className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200/70 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
@@ -136,7 +214,7 @@ export default function AdminLocationsPage() {
                 <button type="button" onClick={() => setLocations((current) => moveLocation(current, location.id, 'down'))} disabled={index === locations.length - 1} aria-label={t('serviceLocations.moveDown')} className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200/70 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
                   <ArrowDown className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => setLocations((current) => removeLocation(current, location.id))} aria-label={t('serviceLocations.remove', { number: index + 1 })} className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 cursor-pointer">
+                <button type="button" onClick={() => setDeleteTarget(location)} aria-label={t('serviceLocations.remove', { number: visibleIndex + 1 })} className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 cursor-pointer">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -205,7 +283,8 @@ export default function AdminLocationsPage() {
               <p className="text-2xs text-zinc-400"><T id="serviceLocations.showOnHomepageHint" /></p>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </form>
   );

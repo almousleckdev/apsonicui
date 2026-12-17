@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Header } from "@/components/shared/header";
 import { Footer } from "@/components/shared/footer";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
+import { PageChromeProvider } from "@/context/PageChromeContext";
 
 export const ConditionalLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
@@ -15,11 +16,11 @@ export const ConditionalLayout: React.FC<{ children: React.ReactNode }> = ({ chi
   }
 
   return (
-    <>
+    <PageChromeProvider>
       <Header />
       <div className="flex-grow">{children}</div>
       <Footer />
       <ScrollToTop />
-    </>
+    </PageChromeProvider>
   );
 };

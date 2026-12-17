@@ -4,6 +4,7 @@ import React from 'react';
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Locale, PageDocument } from '@/lib/page-builder/types';
+import { useSetTransparentHeader } from '@/context/PageChromeContext';
 import { SECTION_REGISTRY } from './registry';
 import type { RenderContext } from './shared';
 
@@ -19,18 +20,28 @@ interface PageRendererProps {
   onInsert?: (index: number) => void;
   onAction?: (id: string, action: SectionAction) => void;
   labelFor?: (type: string) => string;
+  /**
+   * False when this document's sections are appended after other content that already exists on the page
+   * (a product's or the homepage's or the services page's "Additional sections"), rather than being the
+   * whole page. The fixed-header clearance padding below only makes sense when this is the top of the page.
+   */
+  standalone?: boolean;
 }
 
 /**
  * Draws a page document. The public site, the secure preview and the builder canvas all use this one component, so
  * what an editor sees is what a visitor gets.
  */
-export function PageRenderer({ document, locale, editing = false, selectedId, onSelect, onInsert, onAction, labelFor }: PageRendererProps) {
+export function PageRenderer({ document, locale, editing = false, selectedId, onSelect, onInsert, onAction, labelFor, standalone = true }: PageRendererProps) {
   const ctx: RenderContext = { locale, editing };
   const sections = document.sections;
   // The site header is fixed (5rem). A hero draws underneath it; anything else needs room so its top is not covered.
   const firstVisible = sections.find((s) => !s.hidden || editing);
-  const headerOffset = firstVisible && firstVisible.type !== 'hero' ? 'pt-20' : '';
+  const startsWithHero = !!(standalone && firstVisible?.type === 'hero');
+  const headerOffset = standalone && firstVisible && !startsWithHero ? 'pt-20' : '';
+  // Tells the site header to go transparent on load instead of covering that hero's top — the same
+  // condition that already decides headerOffset above, so the two can never drift out of sync.
+  useSetTransparentHeader(startsWithHero);
 
   if (!editing) {
     return (

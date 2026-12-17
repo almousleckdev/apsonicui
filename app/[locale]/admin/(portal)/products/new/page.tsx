@@ -28,6 +28,7 @@ const INITIAL_FORM: CreateProductPayload = {
   displayOrder: 1,
   colors: [],
   specBanners: [],
+  performanceCards: [],
   specs: [],
   reviews: [],
 };

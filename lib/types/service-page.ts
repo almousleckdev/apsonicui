@@ -1,4 +1,5 @@
 import type { PageSection } from '@/lib/page-builder/types';
+import { SERVICE_FIXED_SECTION_KEYS } from '@/lib/service-page/section-order';
 
 export interface ServiceHeroConfig {
   titleEn: string;
@@ -75,6 +76,8 @@ export interface ServicePageConfig {
   categoryContent: ServiceCategoryContentMap;
   /** Free-form page-builder sections, rendered after the fixed sections above. Same library as /admin/pages. */
   customSections: PageSection[];
+  /** Display order of fixed-block keys and custom-section ids, interleaved. Reconciled via resolveServiceSectionOrder. */
+  sectionOrder: string[];
 }
 
 export const DEFAULT_SERVICE_PAGE_CONFIG: ServicePageConfig = {
@@ -178,4 +181,5 @@ export const DEFAULT_SERVICE_PAGE_CONFIG: ServicePageConfig = {
   ],
   categoryContent: {},
   customSections: [],
+  sectionOrder: [...SERVICE_FIXED_SECTION_KEYS],
 };

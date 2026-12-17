@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2, AlertTriangle } from 'lucide-react';
 import { CollapsibleCard } from '@/components/admin/shared/CollapsibleCard';
 import { LanguageTabs, suffixOf, type AdminLang } from '@/components/admin/shared/LanguageTabs';
-import { addCard, createEmptyCard, duplicateCategoryIds, moveCard, removeCard } from '@/lib/service-page/feature-cards';
+import { addCard, createEmptyCard, duplicateCategoryIds, moveCard } from '@/lib/service-page/feature-cards';
 import { ServiceFeatureCard } from '@/lib/types/service-page';
 import { categoryService, type CategoryItem } from '@/services/category';
 import { DEFAULT_PRODUCT_MENU_GROUPS, groupLabel } from '@/lib/product-menu/groups';
@@ -15,6 +15,8 @@ import type { AdminKey } from '@/lib/i18n/admin/catalog';
 interface FeatureCardsEditorProps {
   cards: ServiceFeatureCard[];
   onChange: (cards: ServiceFeatureCard[]) => void;
+  /** Delete needs confirmation and, for an already-saved card, an immediate backend call — the parent owns that flow. */
+  onRequestRemove: (card: ServiceFeatureCard) => void;
 }
 
 const TEXT_FIELDS = [
@@ -35,7 +37,7 @@ function categoryNameFor(category: CategoryItem, lang: AdminLang): string {
   return byLang[lang] || category.nameEn || category.name || category.slug;
 }
 
-export const FeatureCardsEditor: React.FC<FeatureCardsEditorProps> = ({ cards, onChange }) => {
+export const FeatureCardsEditor: React.FC<FeatureCardsEditorProps> = ({ cards, onChange, onRequestRemove }) => {
   const { t } = useAdminText();
   const [lang, setLang] = useState<AdminLang>('en');
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -100,7 +102,7 @@ export const FeatureCardsEditor: React.FC<FeatureCardsEditorProps> = ({ cards, o
                   <button type="button" onClick={() => onChange(moveCard(cards, card.id, 'down'))} disabled={index === cards.length - 1} aria-label={t('servicePage.cards.moveDown')} className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200/70 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
                     <ArrowDown className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => onChange(removeCard(cards, card.id))} aria-label={t('servicePage.cards.remove', { number: index + 1 })} className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 cursor-pointer">
+                  <button type="button" onClick={() => onRequestRemove(card)} aria-label={t('servicePage.cards.remove', { number: index + 1 })} className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 cursor-pointer">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>

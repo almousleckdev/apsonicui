@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ExternalLink, CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { T } from '@/components/admin/T';
 import type { AdminKey } from '@/lib/i18n/admin/catalog';
 
@@ -18,8 +18,6 @@ interface AdminFormToolbarProps {
   loadError: boolean;
   onRetry: () => void;
   onReset: () => void;
-  /** Opens the live public page this config feeds, in a new tab. Omit if there is none. */
-  viewHref?: string;
   /** Tooltip shown on the disabled Save button while loadError is true. */
   disabledSaveTitle?: string;
   /** An extra action button (e.g. "Add") rendered before Reset/Save. */
@@ -27,8 +25,8 @@ interface AdminFormToolbarProps {
 }
 
 /**
- * One toolbar shape (title/subtitle, unsaved/saved state, Reset, Save, an optional View link)
- * shared by every admin config editor, instead of each screen hand-rolling its own header.
+ * One toolbar shape (title/subtitle, unsaved/saved state, Reset, Save, and an optional extra action
+ * like Preview) shared by every admin config editor, instead of each screen hand-rolling its own header.
  */
 export function AdminFormToolbar({
   titleId,
@@ -38,7 +36,6 @@ export function AdminFormToolbar({
   loadError,
   onRetry,
   onReset,
-  viewHref,
   disabledSaveTitle,
   children,
 }: AdminFormToolbarProps) {
@@ -64,16 +61,6 @@ export function AdminFormToolbar({
           <span className="flex items-center gap-1.5 text-emerald-600 text-2xs font-bold bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200/60 animate-in fade-in">
             <CheckCircle2 className="w-3.5 h-3.5" /> <T id="common.saved" />
           </span>
-        )}
-        {viewHref && (
-          <a
-            href={viewHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${BUTTON} border border-zinc-200 text-zinc-600 hover:bg-zinc-50`}
-          >
-            <ExternalLink className="w-3.5 h-3.5" /> <T id="common.view" />
-          </a>
         )}
         {children}
         <button type="button" onClick={onReset} className={`${BUTTON} bg-zinc-100 hover:bg-zinc-200 text-zinc-700`}>

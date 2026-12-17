@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Save } from 'lucide-react';
+import { Eye, Save } from 'lucide-react';
 import { NewsRichTextEditor } from '@/components/admin/news/NewsRichTextEditor';
 import { AdminBackNav } from '@/components/admin/AdminBackNav';
 import { LanguageTabs, type AdminLang } from '@/components/admin/shared/LanguageTabs';
@@ -13,6 +13,7 @@ import type { CreateNewsPayload, NewsItem } from '@/lib/types/news';
 import type { UserProfileResponse } from '@/lib/types/auth';
 import { CoverPhotoUploader } from './form/CoverPhotoUploader';
 import { ArticleMetadataFields } from './form/ArticleMetadataFields';
+import { NewsPreviewModal } from './NewsPreviewModal';
 
 interface NewsStoryFormProps {
   initialData?: NewsItem | null;
@@ -61,6 +62,7 @@ export const NewsStoryForm: React.FC<NewsStoryFormProps> = ({ initialData, curre
   const [category, setCategory] = useState(initialData?.category || 'Corporate');
   const [coverImageUrl, setCoverImageUrl] = useState(initialData?.thumbnail || '');
   const [published, setPublished] = useState(initialData?.published !== undefined ? initialData.published : true);
+  const [showPreview, setShowPreview] = useState(false);
 
   /** A dot on each language tab that already has an article. */
   const written = useMemo(
@@ -118,6 +120,31 @@ export const NewsStoryForm: React.FC<NewsStoryFormProps> = ({ initialData, curre
 
   const language = LANGUAGE_NAMES[lang];
 
+  const previewItem: NewsItem = {
+    id: initialData?.id ?? 'preview',
+    slug: initialData?.slug,
+    title: titles.en,
+    titleEn: titles.en,
+    titleFr: titles.fr,
+    titleZh: titles.zh,
+    excerpt: summaries.en || titles.en.slice(0, 150),
+    summaryEn: summaries.en,
+    summaryFr: summaries.fr,
+    summaryZh: summaries.zh,
+    contentHtml: bodies.en,
+    contentHtmlEn: bodies.en,
+    contentHtmlFr: bodies.fr,
+    contentHtmlZh: bodies.zh,
+    date: initialData?.date ?? new Date().toISOString(),
+    category,
+    thumbnail: coverImageUrl,
+    authorName: currentUser?.username || initialData?.authorName || 'APSONIC Editorial',
+    authorRole: currentUser?.roles?.[0]?.replace('ROLE_', '') || initialData?.authorRole || 'Official Contributor',
+    authorImage: currentUser?.avatarUrl || initialData?.authorImage || '/images/logo/apsoniclogo.png',
+    readTimeMinutes: calculateReadTime(bodies.en),
+    published,
+  };
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6 font-sans">
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 sm:p-6 rounded-3xl border border-zinc-100 shadow-sm">
@@ -136,6 +163,14 @@ export const NewsStoryForm: React.FC<NewsStoryFormProps> = ({ initialData, curre
             <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="w-4 h-4 accent-brand-green rounded cursor-pointer" />
             <T id={published ? 'news.form.publish' : 'news.form.draft'} />
           </label>
+
+          <button
+            type="button"
+            onClick={() => setShowPreview(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-2xs rounded-lg transition-all cursor-pointer"
+          >
+            <Eye className="w-3.5 h-3.5" /> <T id="news.form.preview" />
+          </button>
 
           <button type="submit" disabled={saving}
             className="inline-flex items-center gap-2 px-6 py-2.5 bg-brand-green text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-brand-green/20 hover:bg-green-700 transition-all cursor-pointer disabled:opacity-50">
@@ -185,6 +220,8 @@ export const NewsStoryForm: React.FC<NewsStoryFormProps> = ({ initialData, curre
           )}
         </div>
       </div>
+
+      <NewsPreviewModal isOpen={showPreview} onClose={() => setShowPreview(false)} item={previewItem} />
     </form>
   );
 };
