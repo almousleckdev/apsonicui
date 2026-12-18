@@ -1,0 +1,6 @@
+# CVE-2026-124747 (busybox / busybox-binsh / ssl_client, alpine 3.25): Trivy's DB lists this as fixed
+# in 1.38.0-r12, but as of 2026-12-18 that build is not yet published to either the v3.25 or edge
+# Alpine repos (checked both directly), so there is no package to upgrade to. The Dockerfile already
+# names busybox explicitly so a rebuild picks up the fix the moment Alpine publishes it — remove this
+# line once that happens and `apk add --no-cache --upgrade busybox` actually changes the version.
+CVE-2026-124747

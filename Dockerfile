@@ -38,6 +38,8 @@ ENV INTERNAL_API_URL=${INTERNAL_API_URL} \
     HOSTNAME=0.0.0.0
 
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app -h /app -s /sbin/nologin app
+# busybox is named so the base image's older copy is upgraded (CVE-2026-124747, fixed in 1.38.0-r12).
+RUN apk add --no-cache --upgrade busybox && rm -rf /var/cache/apk/*
 # The runtime only executes `node server.js`. The package manager that ships in the base image is not needed here,
 # and its own bundled dependencies are a recurring source of scanner findings, so remove it.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
