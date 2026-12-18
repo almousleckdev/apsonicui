@@ -85,8 +85,7 @@ export interface ProductAestheticContent {
   subtitle: string;
   subtitleHighlight?: string;
   backgroundImage: string;
-  firstImage: string;
-  secondImage: string;
+  images: string[];
 }
 
 export interface ProductReviewItem {
@@ -159,8 +158,7 @@ export const getProductDetailContent = (id: string): ProductDetailData => {
       subtitle: 'Modern and sleek styling',
       subtitleHighlight: 'Built for Performance',
       backgroundImage: model.image,
-      firstImage: model.image,
-      secondImage: model.image,
+      images: [model.image, model.image],
     },
     reviews: [
       {

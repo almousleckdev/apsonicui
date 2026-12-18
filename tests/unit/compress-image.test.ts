@@ -41,4 +41,45 @@ describe('compressImage', () => {
     const result = await compressImage(file);
     expect(result).toBe(file);
   });
+
+  /**
+   * Regression test: canvas.toBlob(..., 'image/jpeg') has no alpha channel, so re-encoding a
+   * transparent PNG as JPEG silently flattens its removed background onto solid black. Anything
+   * that isn't already an opaque JPEG must stay PNG through this step.
+   */
+  function stubCanvas(outputBytes: number) {
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn().mockResolvedValue({ width: 4000, height: 3000, close: () => {} })
+    );
+    const getContext = vi.fn().mockReturnValue({ drawImage: vi.fn() });
+    const toBlob = vi.fn((cb: (b: Blob | null) => void, type: string) => {
+      cb(new Blob([new Uint8Array(outputBytes)], { type }));
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(getContext);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(toBlob as never);
+    return toBlob;
+  }
+
+  it('re-encodes a large PNG as PNG, not JPEG, so transparency survives', async () => {
+    const toBlob = stubCanvas(1_000_000);
+    const file = makeFile('color-variant.png', 'image/png', 4_000_000);
+
+    const result = await compressImage(file);
+
+    expect(toBlob.mock.calls[0][1]).toBe('image/png');
+    expect(result.type).toBe('image/png');
+    expect(result.name).toBe('color-variant.png');
+  });
+
+  it('still re-encodes a large opaque JPEG as JPEG', async () => {
+    const toBlob = stubCanvas(1_000_000);
+    const file = makeFile('photo.jpg', 'image/jpeg', 4_000_000);
+
+    const result = await compressImage(file);
+
+    expect(toBlob.mock.calls[0][1]).toBe('image/jpeg');
+    expect(result.type).toBe('image/jpeg');
+    expect(result.name).toBe('photo.jpg');
+  });
 });

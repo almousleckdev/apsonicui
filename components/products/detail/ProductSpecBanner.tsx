@@ -2,7 +2,6 @@
 
 import React from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { RevealText } from "@/components/ui/RevealText";
@@ -13,15 +12,12 @@ import type { SpecBannerContent } from "@/lib/data/product-detail";
 interface ProductSpecBannerProps {
   content: SpecBannerContent;
   productId: string;
-  index?: number;
 }
 
 export const ProductSpecBanner: React.FC<ProductSpecBannerProps> = ({
   content,
-  index = 0,
 }) => {
   const reduceMotion = useReducedMotion();
-  const t = useTranslations("productDetail");
   const { id, background, align, titleLines, description, metric, featureCards, badge } =
     content;
   const isRight = align === "right";
@@ -32,7 +28,13 @@ export const ProductSpecBanner: React.FC<ProductSpecBannerProps> = ({
   // No image for this banner at all — nothing to show for it (no stock-photo substitute).
   if (!imgSrc) return null;
 
-  if (index === 0 || index === 1 || index === 2 || content?.imageUrl) {
+  // Only a banner with real hero content (metric counter, feature cards or a badge) needs the
+  // dark scrim + overlaid caption treatment below. A plain admin-uploaded picture — which is
+  // all the custom "spec banner" editor ever produces — always shows full-bleed, uncropped and
+  // without a caption, same as the first few banners: position in the list never decided this.
+  const isHeroStyle = Boolean(metric || featureCards || badge);
+
+  if (!isHeroStyle) {
     const imgWidth = 2000;
     const imgHeight = 1028;
     const imgAlt = content?.titleLines?.join(" ") || "APSONIC Specification";
@@ -61,14 +63,11 @@ export const ProductSpecBanner: React.FC<ProductSpecBannerProps> = ({
     );
   }
 
-  // Localized variables using shared, robust non-nested keys
-  const localTitleLines = titleLines.map((line, lineIdx) =>
-    t(`specBanners.${id}.titleLine${lineIdx + 1}`, { defaultMessage: line })
-  );
-  const localDescription = t(`specBanners.${id}.description`, { defaultMessage: description });
-  const localMetricLabel = metric
-    ? t(`specBanners.${id}.metricLabel`, { defaultMessage: metric.label })
-    : undefined;
+  // The caller already resolved these to the viewer's locale (English/French/Chinese text
+  // picked per-field from the database) — nothing left to translate here.
+  const localTitleLines = titleLines;
+  const localDescription = description;
+  const localMetricLabel = metric?.label;
 
   return (
     <section

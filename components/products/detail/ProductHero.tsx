@@ -1,13 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Image from "next/image";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { ProductHeroContent } from "@/lib/data/product-detail";
 
 interface ProductHeroProps {
@@ -17,33 +12,23 @@ interface ProductHeroProps {
 
 export const ProductHero: React.FC<ProductHeroProps> = ({ content }) => {
   const reduceMotion = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
 
   // `rider` is the admin-uploaded hero image only — no fallback to any other field or a stock photo.
   const heroSrc = content?.rider;
 
-  // Scroll parallax: background image drifts slowly on scroll. Only track the section once it
-  // actually renders below — otherwise framer-motion's useScroll warns that its ref never hydrated.
-  const { scrollYProgress } = useScroll({
-    target: heroSrc ? sectionRef : undefined,
-    offset: ["start start", "end start"],
-  });
-  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 1, 0]);
-
   if (!heroSrc) return null;
 
   return (
-    <section
-      ref={sectionRef}
-      className="isolate relative z-0 w-full overflow-hidden bg-zinc-950 pt-20"
-    >
-      {/* Background Image with Premium Zoom-In Entrance and Parallax Scroll */}
+    <section className="isolate relative z-0 w-full overflow-hidden bg-zinc-950 pt-20">
+      {/* Premium zoom-in entrance only — no scroll-linked transform here. Framer Motion's
+          scroll-driven motion values update a frame or more behind the real scroll position,
+          so during an active scroll gesture this image would visibly drift out of sync with
+          its own box: overflowing past the section's bottom edge and opening a gap at the top,
+          which read as the next section overlapping or hiding the hero. */}
       <motion.div
         initial={reduceMotion ? false : { scale: 1.08, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
-        style={{ y: reduceMotion ? 0 : imageY, opacity: contentOpacity }}
         className="relative w-full h-auto block z-0"
       >
         <Image

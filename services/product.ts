@@ -127,8 +127,7 @@ export interface ProductDetailItem {
   aestheticSubtitleFr?: string;
   aestheticSubtitleZh?: string;
   aestheticBgImage?: string;
-  aestheticImage1?: string;
-  aestheticImage2?: string;
+  aestheticImages?: string[];
   featured: boolean;
   active: boolean;
   displayOrder: number;
@@ -172,8 +171,7 @@ export interface CreateProductPayload {
   aestheticSubtitleFr?: string;
   aestheticSubtitleZh?: string;
   aestheticBgImage?: string;
-  aestheticImage1?: string;
-  aestheticImage2?: string;
+  aestheticImages?: string[];
   featured?: boolean;
   active?: boolean;
   displayOrder?: number;

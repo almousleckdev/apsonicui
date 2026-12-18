@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { SectionImageUpload } from './SectionImageUpload';
 import { ColorVariantEditor } from './ColorVariantEditor';
 import { SpecBannerEditor } from './SpecBannerEditor';
@@ -354,17 +355,45 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <SectionImageUpload
-              label={<T id="products.form.aestheticImage1" />}
-              value={formData.aestheticImage1 || ''}
-              onChange={(url) => setFormData({ ...formData, aestheticImage1: url })}
-            />
-            <SectionImageUpload
-              label={<T id="products.form.aestheticImage2" />}
-              value={formData.aestheticImage2 || ''}
-              onChange={(url) => setFormData({ ...formData, aestheticImage2: url })}
-            />
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <div>
+                <label className="block text-zinc-700 font-bold"><T id="products.form.aestheticImages" /></label>
+                <p className="text-2xs text-zinc-500"><T id="products.form.aestheticImagesHint" /></p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, aestheticImages: [...(formData.aestheticImages || []), ''] })}
+                className="px-3.5 py-1.5 bg-emerald-50 text-brand-green border border-brand-green/30 hover:bg-emerald-100 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1 shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" /> <T id="products.form.aestheticImageAdd" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+              {(formData.aestheticImages || []).map((url, i) => (
+                <div key={i} className="relative">
+                  <SectionImageUpload
+                    label={`#${i + 1}`}
+                    value={url}
+                    onChange={(newUrl) => {
+                      const updated = [...(formData.aestheticImages || [])];
+                      updated[i] = newUrl;
+                      setFormData({ ...formData, aestheticImages: updated });
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, aestheticImages: (formData.aestheticImages || []).filter((_, idx) => idx !== i) })}
+                    aria-label={t('products.form.aestheticImageRemove')}
+                    title={t('products.form.aestheticImageRemove')}
+                    className="absolute top-0 right-0 text-red-500 hover:text-red-700 p-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
           <SectionImageUpload

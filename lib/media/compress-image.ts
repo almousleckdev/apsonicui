@@ -40,11 +40,21 @@ export async function compressImage(file: File, options: CompressImageOptions = 
     if (!ctx) return file;
     ctx.drawImage(bitmap, 0, 0, width, height);
 
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    // JPEG has no alpha channel: re-encoding a transparent PNG as JPEG here would silently flatten
+    // its removed background onto solid black before the file ever leaves the browser. Anything
+    // that isn't already an opaque JPEG is re-encoded as PNG instead, keeping transparency intact;
+    // the backend's own optimizer still turns a genuinely opaque PNG into a JPEG server-side.
+    const keepsTransparency = file.type !== 'image/jpeg';
+    const outputType = keepsTransparency ? 'image/png' : 'image/jpeg';
+    const outputExt = keepsTransparency ? '.png' : '.jpg';
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, outputType, keepsTransparency ? undefined : quality)
+    );
     if (!blob || blob.size >= file.size) return file;
 
-    const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
-    return new File([blob], name, { type: 'image/jpeg' });
+    const name = file.name.replace(/\.[^.]+$/, '') + outputExt;
+    return new File([blob], name, { type: outputType });
   } catch {
     return file;
   }

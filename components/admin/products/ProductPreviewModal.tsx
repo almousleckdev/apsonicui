@@ -96,8 +96,7 @@ export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen
     title: resolveProductText({ en: formData.aestheticTitle, fr: formData.aestheticTitleFr, zh: formData.aestheticTitleZh }, locale) || 'Aesthetic Design',
     subtitle: resolveProductText({ en: formData.aestheticSubtitle, fr: formData.aestheticSubtitleFr, zh: formData.aestheticSubtitleZh }, locale) || 'Modern & Sleek',
     backgroundImage: formData.aestheticBgImage || '',
-    firstImage: formData.aestheticImage1 || '',
-    secondImage: formData.aestheticImage2 || '',
+    images: (formData.aestheticImages ?? []).filter(Boolean),
   };
 
   return (
@@ -107,18 +106,24 @@ export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex flex-col bg-zinc-900/60 p-3 sm:p-6"
+          className="fixed inset-0 z-[100] flex flex-col bg-zinc-900/60"
           onClick={onClose}
         >
+          {/* Full-bleed, no outer margin or rounded corners: the point of this preview is to show the real
+              page layout at its real width — padding here would make a full-width hero look narrower than
+              it actually is on the live page. */}
           <motion.div
             initial={{ opacity: 0, y: 16, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.99 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-zinc-950 shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-4 py-3 shrink-0">
+            {/* An explicit white toolbar: the shell behind it is now dark (not white) so that any hairline
+                sub-pixel gap between the page's own sections — mostly dark — shows dark, not a stray
+                white sliver, while this bar itself still reads as a normal light UI control. */}
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-100 bg-white px-4 py-3 shrink-0">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-700">
                 <T id="products.previewTitle" />
               </span>
@@ -137,8 +142,8 @@ export const ProductPreviewModal: React.FC<ProductPreviewModalProps> = ({ isOpen
                 <ProductHero content={hero} productId="preview" />
                 <ProductKeyFeatures content={keyFeatures} />
                 <ProductStorySplit content={storySplit} productId="preview" />
-                {specBanners.map((banner, i) => (
-                  <ProductSpecBanner key={banner.id} content={banner} productId="preview" index={i} />
+                {specBanners.map((banner) => (
+                  <ProductSpecBanner key={banner.id} content={banner} productId="preview" />
                 ))}
                 <ProductAestheticSection content={aestheticDesign} />
                 <ProductTechSpecs content={techSpecs} />

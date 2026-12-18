@@ -169,8 +169,7 @@ async function resolveProductDetail(
           title: resolveProductText({ en: liveDetail.aestheticTitle, fr: liveDetail.aestheticTitleFr, zh: liveDetail.aestheticTitleZh }, locale) || "Aesthetic Design",
           subtitle: resolveProductText({ en: liveDetail.aestheticSubtitle, fr: liveDetail.aestheticSubtitleFr, zh: liveDetail.aestheticSubtitleZh }, locale) || "Modern & Sleek",
           backgroundImage: liveDetail.aestheticBgImage || "",
-          firstImage: liveDetail.aestheticImage1 || "",
-          secondImage: liveDetail.aestheticImage2 || "",
+          images: (liveDetail.aestheticImages ?? []).filter(Boolean),
         },
         reviews,
         techSpecs,
@@ -209,7 +208,7 @@ export default async function ProductDetailPage({
 
       {/* 4. Section 3, 4, 5 Full-Bleed Picture Banners */}
       {content.specBanners.map((banner, i: number) => (
-        <ProductSpecBanner key={banner.id || i} content={banner} productId={content.id} index={i} />
+        <ProductSpecBanner key={banner.id || i} content={banner} productId={content.id} />
       ))}
 
       {/* 5. Textured Aesthetic Design: two admin-uploaded photos side by side */}

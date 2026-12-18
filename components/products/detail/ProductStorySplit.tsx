@@ -9,8 +9,9 @@ import {
   type PanInfo,
 } from "framer-motion";
 import { useCarousel } from "@/hooks/useCarousel";
-import { ENTERPRISE_EASE, PREMIUM_SPRING } from "@/lib/constants/animations";
+import { ENTERPRISE_EASE } from "@/lib/constants/animations";
 import { CAROUSEL_CONFIG } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import type { ProductStorySplitContent } from "@/lib/data/product-detail";
 
 interface ProductStorySplitProps {
@@ -26,7 +27,6 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
 
   const {
     currentIndex,
-    isPaused,
     goToSlide,
     nextSlide,
     prevSlide,
@@ -43,6 +43,7 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
   }
 
   const current = variants[currentIndex] || variants[0];
+  const prev = variants[(currentIndex - 1 + variants.length) % variants.length] || current;
   const next = variants[(currentIndex + 1) % variants.length] || current;
   const canSwipe = variants.length > 1;
 
@@ -63,11 +64,15 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
       onMouseLeave={resume}
     >
       {/* Decorative background, admin-uploaded per product — a graphic (e.g. a flame/wave motif) that
-          bleeds in from the bottom-left corner, the way the reference design places it, rather than a
-          full-bleed wash: object-contain keeps its real shape instead of stretching or cropping it. */}
+          bleeds in along the left edge, the way the reference design places it, rather than a full-bleed
+          wash: object-contain keeps its real shape instead of stretching or cropping it.
+          `inset-y-0` (not a `height` percentage) so it actually fills the section: this section's own
+          height comes from its content ("auto"), and a percentage height never resolves against an
+          auto-height ancestor — it collapses to zero and the image silently never shows. Anchoring both
+          edges works regardless, because the browser solves it from the ancestor's final layout box. */}
       {background && (
-        <div className="pointer-events-none absolute -bottom-6 left-0 z-0 h-[70%] w-full max-w-xl opacity-70 sm:max-w-2xl">
-          <Image src={background} alt="" fill className="object-contain object-left-bottom" priority={false} />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-0 w-full max-w-xl opacity-70 sm:max-w-2xl">
+          <Image src={background} alt="" fill className="object-contain object-left" priority={false} />
         </div>
       )}
 
@@ -89,9 +94,22 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
       </motion.div>
 
       <div className="relative mt-4 h-72 w-full sm:h-96 lg:h-[28rem]">
-        {/* Next variant peeking in from the right edge */}
+        {/* Previous and next variants peek in from both edges at once, desaturated and faded, so the
+            whole color range reads as one continuous strip rather than just a single bike with a hint
+            of what comes next. */}
         {canSwipe && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full max-w-3xl translate-x-[55%] opacity-25 sm:translate-x-[50%]">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-0 w-full max-w-3xl -translate-x-[55%] opacity-30 grayscale sm:-translate-x-[50%]">
+            <Image
+              src={prev.image || "/categories/弯梁车/AP110-A PLUS(白).png"}
+              alt=""
+              fill
+              className="object-contain"
+              sizes="60vw"
+            />
+          </div>
+        )}
+        {canSwipe && (
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full max-w-3xl translate-x-[55%] opacity-30 grayscale sm:translate-x-[50%]">
             <Image
               src={next.image || "/categories/弯梁车/AP110-A PLUS(白).png"}
               alt=""
@@ -140,7 +158,7 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
         </motion.div>
       </div>
 
-      {/* Color-swatch indicator pills */}
+      {/* Plain, same-size color dots — just click one to jump to that color. No auto-filling countdown. */}
       {variants.length > 1 && (
         <div className="relative z-10 mt-6 flex items-center justify-center gap-3">
           {variants.map((variant, i) => {
@@ -154,35 +172,13 @@ export const ProductStorySplit: React.FC<ProductStorySplitProps> = ({
                 onClick={() => goToSlide(i)}
                 className="p-1.5 cursor-pointer outline-none"
               >
-                <motion.span
-                  layout
-                  animate={{ width: isActive ? 36 : 10 }}
-                  transition={PREMIUM_SPRING}
-                  className="block h-2.5 overflow-hidden rounded-full bg-black/10"
-                >
-                  {isActive ? (
-                    <motion.span
-                      key={`${currentIndex}-${isPaused}`}
-                      initial={{ width: "0%" }}
-                      animate={{ width: isPaused ? "0%" : "100%" }}
-                      transition={
-                        isPaused
-                          ? { duration: 0.2 }
-                          : {
-                              duration: CAROUSEL_CONFIG.defaultInterval / 1000,
-                              ease: "linear",
-                            }
-                      }
-                      className="block h-full rounded-full"
-                      style={{ backgroundColor: variant.dotColor }}
-                    />
-                  ) : (
-                    <span
-                      className="block h-full w-full rounded-full"
-                      style={{ backgroundColor: variant.dotColor }}
-                    />
+                <span
+                  className={cn(
+                    "block h-2.5 w-2.5 rounded-full ring-2 ring-offset-2 transition-all",
+                    isActive ? "ring-zinc-900" : "ring-transparent opacity-50",
                   )}
-                </motion.span>
+                  style={{ backgroundColor: variant.dotColor }}
+                />
               </button>
             );
           })}

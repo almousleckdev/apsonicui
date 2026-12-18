@@ -91,13 +91,18 @@ function PerformanceCardTile({ card, big }: { card: { image: string; label?: str
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-zinc-900 to-black",
+        "group relative flex flex-col overflow-hidden rounded-2xl bg-zinc-800",
         big ? "min-h-[300px] sm:row-span-2 sm:min-h-[460px]" : "min-h-[200px] sm:min-h-[220px]",
       )}
     >
-      {/* Text sits in its own block up top, never behind the photo, so both stay legible and the photo
-          never gets cropped or stretched to fill the card. */}
-      <div className={cn("relative z-10 shrink-0", big ? "p-6 pb-2 sm:p-7 sm:pb-3" : "p-5 pb-1.5 sm:p-6 sm:pb-2")}>
+      {/* Text sits on its own gradient scrim over the photo (not in a separate block above it), so the
+          photo can fill the entire card edge-to-edge instead of being squeezed into a smaller inset box. */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 via-black/25 to-transparent",
+          big ? "p-6 pb-10 sm:p-7 sm:pb-14" : "p-5 pb-8 sm:p-6 sm:pb-10",
+        )}
+      >
         {card.label && (
           <span className={cn("block font-semibold text-white", big ? "text-lg sm:text-xl" : "text-base")}>
             {card.label}
@@ -117,15 +122,16 @@ function PerformanceCardTile({ card, big }: { card: { image: string; label?: str
         {card.note && <span className="mt-1.5 block text-xs font-medium text-white/60 sm:text-sm">{card.note}</span>}
       </div>
 
-      {/* The photo gets the rest of the card, fully visible (object-contain) instead of cropped/zoomed. */}
-      <div className={cn("relative min-h-0 flex-1", big ? "px-4 pb-4 sm:px-5 sm:pb-5" : "px-3 pb-3 sm:px-4 sm:pb-4")}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={card.image}
-          alt={card.label ?? ""}
-          className="h-full w-full object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-105"
-        />
-      </div>
+      {/* The photo fills the whole card, no inset margin or letterboxing: object-cover crops to fit
+          instead of object-contain, which left big dead black bars whenever the uploaded photo's own
+          aspect ratio didn't match the card. A lighter zinc-800 floor (not near-black) keeps even a
+          dark studio shot readable against the card itself. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={card.image}
+        alt={card.label ?? ""}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
     </div>
   );
 }
