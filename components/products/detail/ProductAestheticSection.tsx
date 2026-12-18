@@ -33,7 +33,10 @@ export const ProductAestheticSection: React.FC<ProductAestheticSectionProps> = (
         <SectionHeader title={title} description={subtitle} highlightWord={subtitleHighlight} align="center" />
       </div>
 
-      {/* Any number of admin-uploaded photos, stacked full-width in upload order — not capped at two. */}
+      {/* Any number of admin-uploaded photos, stacked full-width in upload order — not capped at two.
+          Each renders at its own real aspect ratio (no fixed wide crop box): a forced 2.2:1 box with
+          object-cover was cutting off most of any photo that wasn't already that wide, taller/portrait
+          ones especially. */}
       <div className="relative z-10 mx-auto mt-10 flex max-w-5xl flex-col gap-4 px-4 sm:mt-14 sm:gap-5 sm:px-6 lg:px-8">
         {photos.map((src, i) => (
           <motion.div
@@ -42,14 +45,13 @@ export const ProductAestheticSection: React.FC<ProductAestheticSectionProps> = (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: reduceMotion ? 0 : i * 0.1 }}
-            className="group relative aspect-[2.2/1] w-full overflow-hidden"
+            className="group relative w-full overflow-hidden"
           >
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary admin-uploaded aspect ratio */}
+            <img
               src={src}
               alt=""
-              fill
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              sizes="(min-width: 1024px) 1024px, 100vw"
+              className="block w-full h-auto transition-transform duration-700 ease-out group-hover:scale-105"
             />
           </motion.div>
         ))}
