@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { ENTERPRISE_EASE } from "@/lib/constants/animations";
 import type { ProductTechSpecsContent } from "@/lib/data/product-detail";
+import { specLabelKey } from "@/lib/products/spec-values";
 import { cn } from "@/lib/utils";
 
 interface ProductTechSpecsProps {
@@ -22,7 +23,8 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({
   const t = useTranslations("productDetail");
 
   const getTranslatedLabel = (rawLabel: string) => {
-    return rawLabel;
+    const key = specLabelKey(rawLabel);
+    return key ? t(`specs.${key}`) : rawLabel;
   };
 
   // Split full specs into 2 columns for large screens
@@ -64,10 +66,14 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({
                       {spec.prefix}
                     </span>
                   )}
-                  <AnimatedCounter
-                    to={spec.value}
-                    className="text-4xl sm:text-5xl lg:text-6xl font-black text-zinc-900 tracking-tight"
-                  />
+                  {spec.value === undefined ? (
+                    <span className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight">{spec.text}</span>
+                  ) : (
+                    <AnimatedCounter
+                      to={spec.value}
+                      className="text-4xl sm:text-5xl lg:text-6xl font-black text-zinc-900 tracking-tight"
+                    />
+                  )}
                 </div>
                 <span className="text-xs font-bold text-zinc-400 mt-2 select-none">
                   {spec.unit}

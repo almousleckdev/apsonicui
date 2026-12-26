@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
+import { NaturalImage } from "@/components/ui/NaturalImage";
+import { bypassImageOptimizer } from "@/lib/media/safe-path";
 import { cn } from "@/lib/utils";
 import type { KeyFeatureItem } from "@/lib/data/product-detail";
 
@@ -69,13 +72,11 @@ export const ProductKeyFeatures: React.FC<ProductKeyFeaturesProps> = ({ content 
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className={cn("relative w-full h-auto block", hasText && "mx-auto max-w-5xl px-4 sm:px-6 lg:px-8")}
         >
-          {/* A plain img, not next/image: each product's uploaded graphic has its own real aspect ratio, and
-              forcing one via width/height props left a leftover dark band where object-contain fell short. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={perfSrc}
+          <NaturalImage
+            src={perfSrc ?? ""}
             alt="APSONIC Performance Features"
-            className={cn("block w-full h-auto", hasText && "rounded-2xl")}
+            sizes={hasText ? "(max-width: 1024px) 100vw, 1024px" : "100vw"}
+            className={cn(hasText && "rounded-2xl")}
           />
         </motion.div>
       )}
@@ -126,11 +127,13 @@ function PerformanceCardTile({ card, big }: { card: { image: string; label?: str
           instead of object-contain, which left big dead black bars whenever the uploaded photo's own
           aspect ratio didn't match the card. A lighter zinc-800 floor (not near-black) keeps even a
           dark studio shot readable against the card itself. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src={card.image}
         alt={card.label ?? ""}
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        fill
+        unoptimized={bypassImageOptimizer(card.image)}
+        sizes={big ? "(max-width: 640px) 100vw, 340px" : "(max-width: 640px) 100vw, 320px"}
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
       />
     </div>
   );

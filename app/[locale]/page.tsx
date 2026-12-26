@@ -1,4 +1,6 @@
 import React from "react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { newsService } from "@/services/news";
 import { homepageService } from "@/services/homepage-service";
 import { serviceLocationService } from "@/services/service-location-service";
@@ -14,6 +16,12 @@ export function generateStaticParams() {
 
 interface PageProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata.home" });
+  return { title: t("title"), description: t("description") };
 }
 
 export default async function Home({ params }: PageProps) {

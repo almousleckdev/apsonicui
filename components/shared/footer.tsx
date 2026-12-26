@@ -152,7 +152,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-1 flex flex-col gap-4">
             <Logo showTagline={false} size="lg" className="w-fit" />
             <p className="text-zinc-400 text-xs leading-relaxed max-w-[200px]">
-              High quality standard, off-road, and underbone motorcycles for West Africa.
+              {t("tagline")}
             </p>
           </div>
 

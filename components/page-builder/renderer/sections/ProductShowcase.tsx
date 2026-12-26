@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { bypassImageOptimizer } from '@/lib/media/safe-path';
 import { useQuery } from '@tanstack/react-query';
 import { productService } from '@/services/product';
 import { cn } from '@/lib/utils';
@@ -30,7 +31,7 @@ export function ProductShowcase({ section, ctx }: SectionProps) {
           <li key={p.id}>
             <CmsLink href={`/products/${p.slug}`} className={cn('group block overflow-hidden rounded-2xl border transition-shadow hover:shadow-lg', dark ? 'border-white/15 bg-white/5' : 'border-zinc-100 bg-white text-zinc-900')}>
               <span className="relative block aspect-[4/3] bg-zinc-100">
-                {p.image && <Image src={p.image} alt="" fill unoptimized sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain p-4 transition-transform duration-500 group-hover:scale-105" />}
+                {p.image && <Image src={p.image} alt="" fill unoptimized={bypassImageOptimizer(p.image)} sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain p-4 transition-transform duration-500 group-hover:scale-105" />}
               </span>
               <span className="block p-5">
                 {bool(c, 'showCategory', true) && <span className={cn('block text-xs font-bold uppercase tracking-wider', dark ? 'text-white/70' : 'text-zinc-500')}>{p.category}</span>}

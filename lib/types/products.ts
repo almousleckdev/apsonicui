@@ -78,14 +78,11 @@ export interface ProductDetailData {
 }
 
 export interface ProductFilters {
+  /** A category slug, or the id of a Products-menu group standing for all its categories. */
   type?: string;
   displacement?: number;
   brand?: string;
   search?: string;
-  /** Aliases used by the storefront filter bar; take precedence over `category`/`search`. */
-  category?: string;
-  selectedCategory?: string;
-  searchQuery?: string;
 }
 
 export interface FeaturedModel {

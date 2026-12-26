@@ -58,9 +58,9 @@ export const TestimonialCard: React.FC<TestimonialCardProps> = ({ quote, name, r
             )}
           </div>
           <div className="min-w-0">
-            <h4 className="text-zinc-900 font-bold truncate text-sm sm:text-base">{name}</h4>
+            <h4 className="text-zinc-900 font-bold break-words text-sm sm:text-base">{name}</h4>
             {role && (
-              <span className="text-zinc-500 text-[10px] uppercase font-bold tracking-widest block mt-0.5 truncate">{role}</span>
+              <span className="text-zinc-500 text-[10px] uppercase font-bold tracking-widest block mt-0.5 break-words">{role}</span>
             )}
           </div>
         </div>

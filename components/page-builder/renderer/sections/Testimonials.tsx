@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { bypassImageOptimizer } from '@/lib/media/safe-path';
 import { useQuery } from '@tanstack/react-query';
 import { Quote, Star } from 'lucide-react';
 import { homepageService } from '@/services/homepage-service';
@@ -70,7 +71,7 @@ export function Testimonials({ section, ctx }: SectionProps) {
             <footer className={cn('mt-6 flex items-center gap-3', center && 'justify-center')}>
               {t.photo ? (
                 <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-zinc-200">
-                  <Image src={t.photo} alt="" fill unoptimized sizes="44px" className="object-cover" />
+                  <Image src={t.photo} alt="" fill unoptimized={bypassImageOptimizer(t.photo)} sizes="44px" className="object-cover" />
                 </span>
               ) : (
                 <span className="pb-accent-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white" aria-hidden>{initialsOf(t.name)}</span>

@@ -1,28 +1,37 @@
 'use client';
 
 import React from 'react';
+import { useLocale } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 interface AfricaMapFallbackProps {
-  error: string | null;
   selectedCountry?: string;
   onCountrySelect?: (countryCode: string) => void;
   className?: string;
 }
 
 const COVERED_COUNTRIES = [
-  { name: 'Ghana (加纳)', code: 'Ghana', flag: '🇬🇭' },
-  { name: 'Togo (多哥)', code: 'Togo', flag: '🇹🇬' },
-  { name: 'Benin (贝宁)', code: 'Benin', flag: '🇧🇯' },
-  { name: 'Mali (马里)', code: 'Mali', flag: '🇲🇱' },
+  { name: 'Ghana', nameZh: '加纳', code: 'Ghana', flag: '🇬🇭' },
+  { name: 'Togo', nameZh: '多哥', code: 'Togo', flag: '🇹🇬' },
+  { name: 'Benin', nameZh: '贝宁', code: 'Benin', flag: '🇧🇯' },
+  { name: 'Mali', nameZh: '马里', code: 'Mali', flag: '🇲🇱' },
 ];
 
+// What a visitor sees when the map cannot load. Setup details (such as a missing map key) belong in the logs.
+const TEXT = {
+  en: { title: 'The map is not available right now', body: 'You can still find a service center by choosing a country or searching the list.', choose: 'Choose a country' },
+  fr: { title: 'La carte est momentanément indisponible', body: 'Vous pouvez toujours trouver un centre de service en choisissant un pays ou en cherchant dans la liste.', choose: 'Choisissez un pays' },
+  zh: { title: '地图暂时无法显示', body: '您仍可选择国家或搜索列表来查找服务网点。', choose: '选择国家' },
+};
+
 export const AfricaMapFallback: React.FC<AfricaMapFallbackProps> = ({
-  error,
   selectedCountry,
   onCountrySelect,
   className,
 }) => {
+  const locale = useLocale();
+  const text = TEXT[locale as keyof typeof TEXT] ?? TEXT.en;
+
   return (
     <div className={cn('relative w-full h-full bg-[#181818] overflow-hidden flex flex-col md:flex-row items-stretch font-sans', className)}>
       <div className="absolute inset-0 z-0 opacity-10 pointer-events-none">
@@ -30,7 +39,7 @@ export const AfricaMapFallback: React.FC<AfricaMapFallbackProps> = ({
         <div className="absolute bottom-[10%] right-[40%] w-[250px] h-[250px] rounded-full bg-brand-green blur-[100px]" />
       </div>
 
-      <div className="relative z-10 w-full h-full flex flex-col justify-center items-center md:pl-[680px] p-6 text-center text-white">
+      <div className="relative z-10 w-full h-full flex flex-col justify-center items-center lg:pl-[680px] p-6 text-center text-white">
         <div className="max-w-md mx-auto flex flex-col items-center">
           <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center border border-white/20 mb-6 shadow-lg animate-pulse">
             <svg className="w-8 h-8 text-brand-green" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -38,25 +47,12 @@ export const AfricaMapFallback: React.FC<AfricaMapFallbackProps> = ({
             </svg>
           </div>
 
-          <h3 className="text-xl font-bold mb-2 tracking-tight text-white">
-            服务地图已切换为简化版
-          </h3>
-          
-          <p className="text-sm text-gray-400 mb-6 leading-relaxed">
-            {error?.includes('not set') ? (
-              <>
-                因未检测到 <code className="px-1.5 py-0.5 bg-white/10 rounded text-xs text-brand-green font-mono">NEXT_PUBLIC_MAPBOX_TOKEN</code> 环境变量，系统已自动加载备用交互界面。
-              </>
-            ) : (
-              <>
-                <code className="px-1.5 py-0.5 bg-white/10 rounded text-xs text-brand-green font-mono">NEXT_PUBLIC_MAPBOX_TOKEN</code> 无效或格式不正确，系统已自动加载备用交互界面。
-              </>
-            )}
-          </p>
+          <h3 className="text-xl font-bold mb-2 tracking-tight text-white">{text.title}</h3>
+          <p className="text-sm text-gray-400 mb-6 leading-relaxed">{text.body}</p>
 
           <div className="w-full bg-white/5 border border-white/10 rounded-xl p-4 mb-6 shadow-inner">
             <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-3">
-              选择 Apsonic 覆盖国家
+              {text.choose}
             </span>
             
             <div className="grid grid-cols-2 gap-2">
@@ -82,15 +78,11 @@ export const AfricaMapFallback: React.FC<AfricaMapFallbackProps> = ({
                     )}
                   >
                     <span>{country.flag}</span>
-                    <span className="truncate">{country.name}</span>
+                    <span className="truncate">{locale === 'zh' ? country.nameZh : country.name}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
-
-          <div className="text-[11px] text-gray-500 leading-normal">
-            提示：若要启用包含缩放、定位及精确路线规划的完整 3D 渲染地图，请在 <code className="text-gray-400">.env.local</code> 中配置您的 Mapbox 公钥并重启服务。
           </div>
         </div>
       </div>

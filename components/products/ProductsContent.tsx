@@ -1,69 +1,45 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ProductFilters } from "./ProductFilters";
-import { ProductModelCard } from "./ProductModelCard";
+import { ProductModelCard, isTricycle } from "./ProductModelCard";
 import type { ProductFilters as ProductFiltersType, ProductModel } from "@/lib/types/products";
 import { useProductFilters } from "@/hooks/useProductFilters";
 import { groupProductsByCategory } from "@/lib/data/product-models";
-import { motion } from "framer-motion";
-import { STAGGER_CONTAINER } from "@/lib/constants/animations";
+import { categoryName, filtersFromSearchParams, type CatalogCategory } from "@/lib/products/category-filter";
+import { groupLabel, type ProductMenuGroup } from "@/lib/product-menu/groups";
+import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
-// Category display order
-const CATEGORY_ORDER = [
-  "underbone",
-  "standard",
-  "street",
-  "offroad",
-  "scooter",
-  "atv",
-  "tricycle",
-  "cargo-tricycle",
-  "passenger-tricycle",
-  "special-tricycle",
-];
+// Display order of the usual categories; any other category follows after these.
+const CATEGORY_ORDER = ["underbone", "standard", "street", "sport", "touring", "offroad", "scooter", "atv", "tricycle"];
 
-// Map category slug → translation key
-const CATEGORY_KEY_MAP: Record<string, string> = {
-  underbone: "categories.underbone",
-  standard: "categories.standard",
-  street: "categories.street",
-  offroad: "categories.offroad",
-  scooter: "categories.scooter",
-  atv: "categories.atv",
-  tricycle: "categories.tricycle",
-  "cargo-tricycle": "categories.tricycle",
-  "passenger-tricycle": "categories.tricycle",
-  "special-tricycle": "categories.tricycle",
+const orderOf = (slug: string) => {
+  const at = CATEGORY_ORDER.indexOf(slug);
+  return at === -1 ? CATEGORY_ORDER.length : at;
 };
-
-function filtersFromSearchParams(searchParams: URLSearchParams): ProductFiltersType {
-  const category = searchParams.get("category");
-  const brand = searchParams.get("brand");
-  const initialFilters: ProductFiltersType = {};
-  if (category) {
-    initialFilters.type = category;
-  }
-  if (brand) {
-    initialFilters.brand = brand;
-  }
-  return initialFilters;
-}
 
 interface ProductsContentProps {
   initialProducts?: ProductModel[];
+  categories?: CatalogCategory[];
+  menuGroups?: ProductMenuGroup[];
 }
 
-export function ProductsContent({ initialProducts = [] }: ProductsContentProps) {
+const NO_CATEGORIES: CatalogCategory[] = [];
+const NO_GROUPS: ProductMenuGroup[] = [];
+
+export function ProductsContent({
+  initialProducts = [],
+  categories = NO_CATEGORIES,
+  menuGroups = NO_GROUPS,
+}: ProductsContentProps) {
   const t = useTranslations("products");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const [prevParams, setPrevParams] = useState(searchParams.toString());
-  const [filters, setFilters] = useState<ProductFiltersType>(() =>
-    filtersFromSearchParams(searchParams)
-  );
+  const [filters, setFilters] = useState<ProductFiltersType>(() => filtersFromSearchParams(searchParams));
 
   // Sync filters when URL search params change externally (e.g. nav links)
   if (searchParams.toString() !== prevParams) {
@@ -71,59 +47,69 @@ export function ProductsContent({ initialProducts = [] }: ProductsContentProps) 
     setFilters(filtersFromSearchParams(searchParams));
   }
 
-  const { filteredProducts, loading } = useProductFilters(filters, initialProducts);
+  const { products, filteredProducts, loading } = useProductFilters(filters, initialProducts, categories);
   const groupedProducts = groupProductsByCategory(filteredProducts);
+  const sections = Object.keys(groupedProducts).sort((a, b) => orderOf(a) - orderOf(b) || a.localeCompare(b));
+
+  const typeOptions = useMemo(() => {
+    const labelOf = (slug: string) =>
+      categoryName(slug, categories, locale) ?? (t.has(`categories.${slug}`) ? t(`categories.${slug}`) : slug);
+    const slugs = Array.from(new Set(products.map((p) => p.category)));
+    const options = slugs
+      .sort((a, b) => orderOf(a) - orderOf(b) || a.localeCompare(b))
+      .map((slug) => ({ value: slug, label: labelOf(slug) }));
+    // Arrived from a menu link to a whole group, or to a type with no products: show what is being filtered on.
+    if (filters.type && !slugs.includes(filters.type)) {
+      const group = menuGroups.find((g) => g.id === filters.type);
+      options.unshift({ value: filters.type, label: group ? groupLabel(group, locale) : labelOf(filters.type) });
+    }
+    return options;
+  }, [products, categories, menuGroups, filters.type, locale, t]);
+
+  const labelFor = (slug: string) => typeOptions.find((o) => o.value === slug)?.label ?? slug;
 
   return (
     <main className="min-h-screen bg-white pb-32 overflow-x-hidden">
-      <ProductFilters filters={filters} onFilterChange={setFilters} />
+      <ProductFilters filters={filters} onFilterChange={setFilters} typeOptions={typeOptions} products={products} />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-10 py-12 sm:py-20">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-10 py-12 sm:py-16">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-3">
+          <div className="flex justify-center py-24" role="status" aria-label={t("loading")}>
             <Loader2 className="w-8 h-8 text-brand-green animate-spin" />
-            <p className="text-xs font-semibold text-zinc-400">Loading APSONIC Catalog...</p>
           </div>
         ) : (
-          <div className="space-y-20">
-            {CATEGORY_ORDER.map((category) => {
-              const products = groupedProducts[category];
-              if (!products || products.length === 0) return null;
+          <div className="space-y-20 sm:space-y-24">
+            {sections.map((category) => (
+              <section key={category}>
+                <h2 className="mb-7 text-3xl font-normal text-zinc-800 sm:mb-10 sm:text-4xl lg:text-[44px] lg:leading-tight">
+                  {labelFor(category)}
+                </h2>
 
-              const categoryTitle = CATEGORY_KEY_MAP[category]
-                ? t(CATEGORY_KEY_MAP[category])
-                : category.toUpperCase();
-
-              return (
-                <section key={category}>
-                  <div className="mb-8">
-                    <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900">
-                      {categoryTitle}
-                    </h2>
-                  </div>
-
-                  <motion.div
-                    variants={STAGGER_CONTAINER}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true, amount: 0.05 }}
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 gap-y-12"
-                  >
-                    {products.map((product) => (
-                      <ProductModelCard
-                        key={product.id}
-                        product={product}
-                        className="w-full"
-                      />
-                    ))}
-                  </motion.div>
-                </section>
-              );
-            })}
+                {/* Plain markup on purpose: the cards are in the server's HTML and must show before scripts run. */}
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-x-6 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3 lg:gap-x-14",
+                    // Tricycles stand further below their card, so their rows need more room.
+                    isTricycle(category) ? "gap-y-24 pb-16 lg:gap-y-28" : "gap-y-10 pb-5 lg:gap-y-14",
+                  )}
+                >
+                  {groupedProducts[category].map((product) => (
+                    <ProductModelCard key={product.id} product={product} />
+                  ))}
+                </div>
+              </section>
+            ))}
 
             {filteredProducts.length === 0 && (
-              <div className="text-center py-20">
-                <p className="text-gray-400 italic text-xl">No motorcycles found in this filter.</p>
+              <div className="flex flex-col items-center gap-6 py-20 text-center">
+                <p className="text-lg text-zinc-500">{t("noResults")}</p>
+                <button
+                  type="button"
+                  onClick={() => setFilters({})}
+                  className="min-h-11 cursor-pointer rounded-full border border-zinc-300 px-6 text-sm font-medium text-zinc-700 transition-colors hover:border-brand-green hover:text-brand-green"
+                >
+                  {t("showAll")}
+                </button>
               </div>
             )}
           </div>

@@ -45,7 +45,8 @@
       "title": "联系我们",
       "inquiry": "商务咨询"
     },
-    "copyright": "APSONIC.Africa"
+    "copyright": "APSONIC.Africa",
+    "tagline": "面向西非市场的高品质骑士车、越野车与弯梁车。"
   },
   "sidebar": {
     "help": "帮助",
@@ -102,7 +103,8 @@
       "successTitle": "消息发送成功",
       "successDescription": "感谢您联系Apsonic。我们的团队成员将审核您的请求，并在24小时内回复您。",
       "sendAnother": "发送另一条消息",
-      "genericError": "出现了错误。请稍后再试。"
+      "genericError": "出现了错误。请稍后再试。",
+      "countryLabel": "国家"
     },
     "validation": {
       "firstNameRequired": "请输入名",
@@ -148,8 +150,12 @@
       "offroad": "越野车",
       "scooter": "踏板车",
       "atv": "ATV",
-      "tricycle": "三轮车"
-    }
+      "tricycle": "三轮车",
+      "sport": "跑车",
+      "touring": "旅行车"
+    },
+    "loading": "正在加载车型",
+    "showAll": "查看全部车型"
   },
   "services": {
     "heroTitle": "服务与支持",
@@ -208,6 +214,13 @@
     "parts": {
       "title": "三轮车服务支持 - APSONIC",
       "description": "APSONIC三轮摩托车的产品手册、保养指南和技术支持。"
+    },
+    "home": {
+      "title": "APSONIC - 好质量 好生活",
+      "description": "APSONIC摩托车 - 面向西非市场的高品质骑士车、越野车、弯梁车、ATV及三轮车。"
+    },
+    "product": {
+      "description": "APSONIC {name}：图片、特点与技术参数。"
     }
   },
   "productDetail": {
@@ -221,20 +234,20 @@
     "fullParameters": "完整参数",
     "hideParameters": "隐藏参数",
     "specs": {
-      "displacement": "排量 (ML)",
-      "wheelbase": "轴距 (MM)",
-      "boreStroke": "缸径X行程 (MM)",
-      "dimensions": "外形尺寸 (MM)",
+      "displacement": "排量",
+      "wheelbase": "轴距",
+      "boreStroke": "缸径X行程",
+      "dimensions": "外形尺寸",
       "compressionRatio": "压缩比",
-      "minGroundClearance": "最小离地间隙 (MM)",
-      "maxPower": "最大功率 (KW/RPM)",
-      "weight": "净重 (KG)",
-      "maxTorque": "最大扭矩 (N.m/RPM)",
+      "minGroundClearance": "最小离地间隙",
+      "maxPower": "最大功率",
+      "weight": "净重",
+      "maxTorque": "最大扭矩",
       "brake": "制动方式",
-      "maxSpeed": "最大时速 (KM/H)",
+      "maxSpeed": "最大时速",
       "tyreSize": "轮胎规格",
       "ignition": "点火方式",
-      "fuelTankCapacity": "油箱容量 (L)",
+      "fuelTankCapacity": "油箱容量",
       "starter": "启动方式",
       "clutchType": "离合器类型",
       "engine": "发动机",
@@ -246,7 +259,12 @@
       "multi": "多",
       "functional": "功能",
       "andFoldable": "且可折叠",
-      "led": "LED"
+      "led": "LED",
+      "groundClearance": "离地间隙",
+      "ladenWeight": "满载重量",
+      "seatHeight": "座高",
+      "wheelRim": "车轮 / 轮辋",
+      "engineType": "发动机类型"
     },
     "reviews": {
       "items": {

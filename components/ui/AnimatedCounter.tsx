@@ -25,6 +25,9 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   const nodeRef = useRef<HTMLSpanElement>(null);
   const isInView = useInView(nodeRef, { once, amount: 0.5 });
 
+  // Keep the figure's own decimals: a 4.5 L tank must not count up to "4".
+  const decimals = String(to).split(".")[1]?.length ?? 0;
+
   useEffect(() => {
     if (isInView && nodeRef.current) {
       const node = nodeRef.current;
@@ -36,14 +39,14 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
         duration,
         ease: "easeOut",
         onUpdate(value) {
-          const formatted = Math.floor(value).toLocaleString();
+          const formatted = value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
           node.textContent = `${prefix}${formatted}${suffix}`;
         },
       });
 
       return () => controls.stop();
     }
-  }, [isInView, from, to, duration, prefix, suffix]);
+  }, [isInView, from, to, duration, prefix, suffix, decimals]);
 
   return (
     <span className={`inline-grid ${className || ""}`}>

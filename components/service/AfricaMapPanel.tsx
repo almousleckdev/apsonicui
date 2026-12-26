@@ -179,7 +179,6 @@ export const AfricaMapPanel: React.FC<AfricaMapPanelProps> = ({
   if (error) {
     return (
       <AfricaMapFallback
-        error={error}
         selectedCountry={selectedCountry}
         onCountrySelect={onCountrySelect}
         className={className}

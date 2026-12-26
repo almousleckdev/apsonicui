@@ -67,7 +67,7 @@ export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className, initi
         </div>
 
         {/* Flat Map/Overlays Container */}
-        <div className="relative w-full h-auto min-h-[580px] lg:h-[650px] bg-zinc-900 rounded-3xl overflow-hidden shadow-2xl border border-zinc-800">
+        <div className="relative w-full h-auto lg:min-h-[580px] lg:h-[650px] bg-zinc-900 rounded-3xl overflow-hidden shadow-2xl border border-zinc-800">
           
           {/* 1. Map Panel (Full Background, hidden on mobile) */}
           {isLargeViewport && (
@@ -100,7 +100,7 @@ export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className, initi
             </div>
 
             {/* Panel 2: List Results (Middle sidebar) */}
-            <div className="w-full md:w-[360px] shrink-0 bg-zinc-900/75 backdrop-blur-xl border-r border-zinc-900/60 p-6 flex flex-col max-h-[580px] lg:max-h-none overflow-y-auto">
+            <div className="w-full md:w-auto md:flex-1 lg:w-[360px] lg:flex-none shrink-0 bg-zinc-900/75 backdrop-blur-xl border-r border-zinc-900/60 p-6 flex flex-col max-h-[580px] lg:max-h-none overflow-y-auto">
               <StoreListPanel
                 stores={filteredStores}
                 searchTerm={searchTerm}
@@ -123,7 +123,7 @@ export const ServiceSupport: React.FC<ServiceSupportProps> = ({ className, initi
 
           {/* Mobile Fallback Map Indicator */}
           {isLargeViewport === false && (
-            <div className="lg:hidden w-full h-[300px] relative border-t border-zinc-800 bg-zinc-950">
+            <div className="lg:hidden w-full h-[300px] md:h-[400px] relative border-t border-zinc-800 bg-zinc-950">
               <AfricaMapPanel
                 selectedCountry={selectedCountry}
                 onCountrySelect={handleCountrySelect}

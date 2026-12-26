@@ -45,7 +45,8 @@
       "title": "Contact",
       "inquiry": "Business Inquiry"
     },
-    "copyright": "APSONIC.Africa"
+    "copyright": "APSONIC.Africa",
+    "tagline": "High quality standard, off-road, and underbone motorcycles for West Africa."
   },
   "sidebar": {
     "help": "Help",
@@ -102,7 +103,8 @@
       "successTitle": "Message Sent Successfully",
       "successDescription": "Thank you for contacting Apsonic. Our team will review your request and respond within 24 hours.",
       "sendAnother": "Send Another Message",
-      "genericError": "Something went wrong. Please try again later."
+      "genericError": "Something went wrong. Please try again later.",
+      "countryLabel": "Country"
     },
     "validation": {
       "firstNameRequired": "First name is required",
@@ -148,8 +150,12 @@
       "offroad": "Off-Road",
       "scooter": "Scooter",
       "atv": "ATV",
-      "tricycle": "Tricycle"
-    }
+      "tricycle": "Tricycle",
+      "sport": "Sport",
+      "touring": "Touring"
+    },
+    "loading": "Loading models",
+    "showAll": "Show all models"
   },
   "services": {
     "heroTitle": "Service & Support",
@@ -208,6 +214,13 @@
     "parts": {
       "title": "Tricycle Service Support - APSONIC",
       "description": "Manuals, service videos, and support resources for APSONIC tricycle models."
+    },
+    "home": {
+      "title": "APSONIC - Good Quality, Good Life",
+      "description": "APSONIC motorcycles - High quality standard, off-road, underbone motorcycles, ATVs, and tricycles for West Africa."
+    },
+    "product": {
+      "description": "{name} by APSONIC: pictures, features and technical specifications."
     }
   },
   "productDetail": {
@@ -221,20 +234,20 @@
     "fullParameters": "Full parameters",
     "hideParameters": "Hide parameters",
     "specs": {
-      "displacement": "DISPLACEMENT(ML)",
-      "wheelbase": "Wheelbase(MM)",
-      "boreStroke": "BORE(MM)XSTROKE(MM)",
-      "dimensions": "L(MM)XW(MM)XH(MM)",
+      "displacement": "DISPLACEMENT",
+      "wheelbase": "Wheelbase",
+      "boreStroke": "BORE X STROKE",
+      "dimensions": "L X W X H",
       "compressionRatio": "COMPRESSION RATIO",
-      "minGroundClearance": "MIN GROUND CLEARANCE(MM)",
-      "maxPower": "MAX POWER(KW/RPM)",
-      "weight": "N.W(KG)",
-      "maxTorque": "MAX TORQUE(N.m/RPM)",
+      "minGroundClearance": "MIN GROUND CLEARANCE",
+      "maxPower": "MAX POWER",
+      "weight": "NET WEIGHT",
+      "maxTorque": "MAX TORQUE",
       "brake": "BRAKE",
-      "maxSpeed": "MAX SPEED(KM/H)",
+      "maxSpeed": "MAX SPEED",
       "tyreSize": "TYRE SIZE",
       "ignition": "IGNITION",
-      "fuelTankCapacity": "FUEL TANK CAPACITY(L)",
+      "fuelTankCapacity": "FUEL TANK CAPACITY",
       "starter": "STARTER",
       "clutchType": "CLUTCH TYPE",
       "engine": "Engine",
@@ -246,7 +259,12 @@
       "multi": "Multi",
       "functional": "functional",
       "andFoldable": "and foldable",
-      "led": "LED"
+      "led": "LED",
+      "groundClearance": "GROUND CLEARANCE",
+      "ladenWeight": "LADEN WEIGHT",
+      "seatHeight": "SEAT HEIGHT",
+      "wheelRim": "WHEEL / RIM",
+      "engineType": "ENGINE TYPE"
     },
     "reviews": {
       "items": {
