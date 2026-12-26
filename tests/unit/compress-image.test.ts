@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { shouldCompress, compressImage, visibleBounds } from '@/lib/media/compress-image';
+import { shouldCompress, compressImage, visibleBounds, hasClearEdge, hasSolidBackground } from '@/lib/media/compress-image';
 
 function makeFile(name: string, type: string, sizeBytes: number): File {
   return new File([new Uint8Array(sizeBytes)], name, { type });
@@ -106,4 +106,16 @@ describe('visibleBounds', () => {
   it('ignores invisible traces of a shadow', () =>
     expect(visibleBounds(picture(10, 8, [[0, 7, 4], [4, 4, 200]]), 10, 8)).toEqual({ x: 4, y: 4, width: 1, height: 1 }));
   it('returns null for an empty picture', () => expect(visibleBounds(picture(3, 3, []), 3, 3)).toBeNull());
+});
+
+describe('solid background warning', () => {
+  it('tells a cut-out from a filled picture by its edge', () => {
+    const filled = new Uint8ClampedArray(4 * 4 * 4).fill(255);
+    expect(hasClearEdge(filled, 4, 4)).toBe(false);
+    const cutOut = filled.slice();
+    cutOut[3] = 0;
+    expect(hasClearEdge(cutOut, 4, 4)).toBe(true);
+  });
+  it('always flags a JPEG, which cannot be transparent', async () =>
+    expect(await hasSolidBackground(makeFile('bike.jpeg', 'image/jpeg', 80_000))).toBe(true));
 });

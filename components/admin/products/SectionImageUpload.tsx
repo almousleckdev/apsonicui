@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Upload, X, Loader2 } from 'lucide-react';
+import { AlertTriangle, Upload, X, Loader2 } from 'lucide-react';
 import { mediaService } from '@/services/media';
+import { hasSolidBackground } from '@/lib/media/compress-image';
 import { useToast } from '@/components/ui/Toast';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
@@ -12,7 +13,8 @@ interface SectionImageUploadProps {
   value?: string;
   onChange: (url: string) => void;
   accept?: string;
-  /** For product cut-outs: removes the empty space around the bike so all models show at an even size. */
+  /** For product cut-outs: removes the empty space around the bike so all models show at an even size,
+   *  and warns when the picture has a background of its own. */
   trimTransparent?: boolean;
 }
 
@@ -27,6 +29,7 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
   const { toast } = useToast();
   const { t } = useAdminText();
   const [uploading, setUploading] = useState(false);
+  const [solidBackground, setSolidBackground] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -41,6 +44,7 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
       const res = await mediaService.uploadFile(file, setProgress, { trimTransparent });
       if (res?.fileUrl) {
         onChange(res.fileUrl);
+        setSolidBackground(trimTransparent && (await hasSolidBackground(file)));
         toast.success(t('products.upload.done'));
       }
     } catch (err) {
@@ -104,13 +108,23 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
           )}
           <button
             type="button"
-            onClick={() => onChange('')}
+            onClick={() => {
+              onChange('');
+              setSolidBackground(false);
+            }}
             className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-black/80 text-white rounded-full transition-opacity opacity-80 hover:opacity-100 shadow-md cursor-pointer"
             title={t('products.upload.remove')} aria-label={t('products.upload.remove')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
+
+      {value && solidBackground && (
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span><T id="products.upload.solidBackground" /></span>
+        </p>
       )}
 
       {/* Direct URL or Relative Path Input */}

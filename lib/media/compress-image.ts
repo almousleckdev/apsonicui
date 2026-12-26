@@ -59,6 +59,37 @@ function trimCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): H
   return trimmed;
 }
 
+/** Whether any pixel on the outer edge is see-through, as it is around a cut-out subject. */
+export function hasClearEdge(rgba: Uint8ClampedArray, width: number, height: number): boolean {
+  const clear = (x: number, y: number) => rgba[(y * width + x) * 4 + 3] <= EMPTY_ALPHA;
+  for (let x = 0; x < width; x += 1) if (clear(x, 0) || clear(x, height - 1)) return true;
+  for (let y = 0; y < height; y += 1) if (clear(0, y) || clear(width - 1, y)) return true;
+  return false;
+}
+
+/**
+ * Whether the picture has its own background (black, white, a scene) instead of a transparent one. Such a picture
+ * shows as a solid box on a product card. False when it cannot be told, so nobody is warned without reason.
+ */
+export async function hasSolidBackground(file: File): Promise<boolean> {
+  if (file.type === 'image/jpeg') return true; // the format cannot be transparent
+  if (file.type !== 'image/png' && file.type !== 'image/webp') return false;
+  if (typeof createImageBitmap !== 'function') return false;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 400 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return !hasClearEdge(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+  } catch {
+    return false;
+  }
+}
+
 /** True for a file compressImage will attempt to shrink. GIFs are skipped to preserve animation. */
 export function shouldCompress(file: File, minBytes = MIN_BYTES_TO_COMPRESS): boolean {
   if (!file.type.startsWith('image/')) return false;
