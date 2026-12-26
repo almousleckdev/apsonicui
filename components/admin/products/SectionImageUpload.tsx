@@ -12,6 +12,8 @@ interface SectionImageUploadProps {
   value?: string;
   onChange: (url: string) => void;
   accept?: string;
+  /** For product cut-outs: removes the empty space around the bike so all models show at an even size. */
+  trimTransparent?: boolean;
 }
 
 export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
@@ -20,6 +22,7 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
   value,
   onChange,
   accept = 'image/*,video/*',
+  trimTransparent = false,
 }) => {
   const { toast } = useToast();
   const { t } = useAdminText();
@@ -35,7 +38,7 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
     setUploading(true);
     setProgress(0);
     try {
-      const res = await mediaService.uploadFile(file, setProgress);
+      const res = await mediaService.uploadFile(file, setProgress, { trimTransparent });
       if (res?.fileUrl) {
         onChange(res.fileUrl);
         toast.success(t('products.upload.done'));

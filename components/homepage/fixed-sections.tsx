@@ -37,7 +37,7 @@ export function fixedSectionRenderers(
     testimonials: () => config.visibility.showVoices && (
       <ScrollReveal variant="fadeUp" delay={0.1}><VoicesSection initialConfig={config.testimonials} /></ScrollReveal>
     ),
-    news: () => config.visibility.showNews && (
+    news: () => config.visibility.showNews && news.length > 0 && (
       <ScrollReveal variant="fadeUp" delay={0.1}><NewsSection news={news} limit={NEWS_LIMIT} /></ScrollReveal>
     ),
   };

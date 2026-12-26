@@ -1,6 +1,6 @@
 import { ApiError, BASE_URL, refreshSession } from './api-client';
 import { tokenStorage } from './token-storage';
-import { compressImage } from '@/lib/media/compress-image';
+import { compressImage, type CompressImageOptions } from '@/lib/media/compress-image';
 import type { ApiResponse, ApiErrorResponse } from '@/lib/types/api';
 
 interface UploadedMedia {
@@ -55,8 +55,12 @@ function uploadWithProgress(formData: FormData, token: string | null, onProgress
  * upload cannot report. The backend validates the real content type; the server's message is surfaced in
  * the thrown error.
  */
-export async function uploadMediaFile(file: File, onProgress?: (percent: number) => void): Promise<string> {
-  const toSend = await compressImage(file);
+export async function uploadMediaFile(
+  file: File,
+  onProgress?: (percent: number) => void,
+  options?: CompressImageOptions,
+): Promise<string> {
+  const toSend = await compressImage(file, options);
   const formData = new FormData();
   formData.append('file', toSend);
 
@@ -80,8 +84,8 @@ export async function uploadMediaFile(file: File, onProgress?: (percent: number)
 }
 
 export const mediaService = {
-  uploadFile: async (file: File, onProgress?: (percent: number) => void) => {
-    const fileUrl = await uploadMediaFile(file, onProgress);
+  uploadFile: async (file: File, onProgress?: (percent: number) => void, options?: CompressImageOptions) => {
+    const fileUrl = await uploadMediaFile(file, onProgress, options);
     return { fileUrl };
   },
 };

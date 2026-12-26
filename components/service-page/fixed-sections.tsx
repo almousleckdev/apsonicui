@@ -83,7 +83,8 @@ export function fixedServiceRenderers({ hero, cards, offices, faqs, locale, t }:
       </section>
     ),
 
-    branchOffices: () => (
+    // No office entered yet: leave the block out instead of showing a heading over nothing.
+    branchOffices: () => offices.length > 0 && (
       <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mb-28 border-t border-zinc-200/50 pt-20">
         <div className="text-center mb-16">
           <span className="font-extrabold text-xs uppercase tracking-[0.25em] text-brand-green">

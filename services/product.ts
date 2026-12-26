@@ -1,7 +1,7 @@
 import { unwrapList } from '@/lib/api/unwrap-list';
 import type { PageResponse } from '@/lib/types/api';
 import type { PageSection } from '@/lib/page-builder/types';
-import { apiClient } from './api-client';
+import { ApiError, apiClient } from './api-client';
 
 /**
  * Busts the public site's cached product fetches right after an admin save, so a visitor
@@ -249,8 +249,10 @@ export const productService = {
         next: { revalidate: 120, tags: ['products', `product-${idOrSlug}`] },
       });
       return res.data || null;
-    } catch {
-      return null;
+    } catch (error) {
+      // Only "no such product" is an answer; an unreachable backend must not turn every product into a 404.
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
     }
   },
 

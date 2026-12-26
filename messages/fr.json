@@ -45,7 +45,8 @@
       "title": "Contact",
       "inquiry": "Demande commerciale"
     },
-    "copyright": "APSONIC.Africa"
+    "copyright": "APSONIC.Africa",
+    "tagline": "Motos standard, tout-terrain et underbone de haute qualité pour l’Afrique de l’Ouest."
   },
   "sidebar": {
     "help": "Aide",
@@ -102,7 +103,8 @@
       "successTitle": "Message envoyé avec succès",
       "successDescription": "Merci d'avoir contacté Apsonic. Notre équipe examinera votre demande et vous répondra dans les 24 heures.",
       "sendAnother": "Envoyer un autre message",
-      "genericError": "Une erreur s'est produite. Veuillez réessayer plus tard."
+      "genericError": "Une erreur s'est produite. Veuillez réessayer plus tard.",
+      "countryLabel": "Pays"
     },
     "validation": {
       "firstNameRequired": "Le prénom est requis",
@@ -148,8 +150,12 @@
       "offroad": "Tout-Terrain",
       "scooter": "Scooter",
       "atv": "ATV",
-      "tricycle": "Tricycle"
-    }
+      "tricycle": "Tricycle",
+      "sport": "Sport",
+      "touring": "Routière"
+    },
+    "loading": "Chargement des modèles",
+    "showAll": "Voir tous les modèles"
   },
   "services": {
     "heroTitle": "Service & Support",
@@ -208,6 +214,13 @@
     "parts": {
       "title": "Support Tricycle - APSONIC",
       "description": "Manuels, guides d'entretien et support pour les modèles tricycles APSONIC."
+    },
+    "home": {
+      "title": "APSONIC - Bonne qualité pour une meilleure vie",
+      "description": "Motos APSONIC : motos standard, tout-terrain et underbone, quads et tricycles de haute qualité pour l’Afrique de l’Ouest."
+    },
+    "product": {
+      "description": "{name} par APSONIC : photos, caractéristiques et fiche technique."
     }
   },
   "productDetail": {
@@ -221,20 +234,20 @@
     "fullParameters": "Tous les paramètres",
     "hideParameters": "Masquer les paramètres",
     "specs": {
-      "displacement": "CYLINDRÉE (ML)",
-      "wheelbase": "EMPATTEMENT (MM)",
-      "boreStroke": "ALÉSAGE X COURSE (MM)",
-      "dimensions": "DIMENSIONS L X L X H (MM)",
+      "displacement": "CYLINDRÉE",
+      "wheelbase": "EMPATTEMENT",
+      "boreStroke": "ALÉSAGE X COURSE",
+      "dimensions": "DIMENSIONS L X L X H",
       "compressionRatio": "TAUX DE COMPRESSION",
-      "minGroundClearance": "GARDE AU SOL MIN (MM)",
-      "maxPower": "PUISSANCE MAX (KW/TR/MIN)",
-      "weight": "POIDS NET (KG)",
-      "maxTorque": "COUPLE MAX (N.M/TR/MIN)",
+      "minGroundClearance": "GARDE AU SOL MIN",
+      "maxPower": "PUISSANCE MAX",
+      "weight": "POIDS NET",
+      "maxTorque": "COUPLE MAX",
       "brake": "FREIN",
-      "maxSpeed": "VITESSE MAX (KM/H)",
+      "maxSpeed": "VITESSE MAX",
       "tyreSize": "TAILLE DES PNEUS",
       "ignition": "ALLUMAGE",
-      "fuelTankCapacity": "CAPACITÉ DU RÉSERVOIR (L)",
+      "fuelTankCapacity": "CAPACITÉ DU RÉSERVOIR",
       "starter": "DÉMARREUR",
       "clutchType": "TYPE D'EMBRAYAGE",
       "engine": "Moteur",
@@ -246,7 +259,12 @@
       "multi": "Multi",
       "functional": "fonctionnel",
       "andFoldable": "et pliable",
-      "led": "LED"
+      "led": "LED",
+      "groundClearance": "GARDE AU SOL",
+      "ladenWeight": "POIDS EN CHARGE",
+      "seatHeight": "HAUTEUR DE SELLE",
+      "wheelRim": "ROUE / JANTE",
+      "engineType": "TYPE DE MOTEUR"
     },
     "reviews": {
       "items": {

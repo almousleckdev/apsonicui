@@ -1,9 +1,3 @@
-import { PRODUCT_MODELS } from './product-models';
-import {
-  DEFAULT_KEY_FEATURES,
-  DEFAULT_STORY_SPLIT,
-  DEFAULT_SPEC_BANNERS,
-} from './specs/default-product-specs';
 import type { PageSection } from '@/lib/page-builder/types';
 
 export interface ProductHeroContent {
@@ -99,7 +93,9 @@ export interface ProductReviewItem {
 
 export interface KeySpecItem {
   label: string;
-  value: number;
+  /** A figure that counts up on screen. Absent when the admin entered words, which are in `text` instead. */
+  value?: number;
+  text?: string;
   prefix?: string;
   unit?: string;
 }
@@ -128,64 +124,3 @@ export interface ProductDetailData {
   techSpecs: ProductTechSpecsContent;
   customSections: PageSection[];
 }
-
-export { DEFAULT_KEY_FEATURES, DEFAULT_STORY_SPLIT, DEFAULT_SPEC_BANNERS };
-
-export const getKnownProductDetailIds = (): string[] => {
-  return PRODUCT_MODELS.map((m) => m.id);
-};
-
-export const getProductDetailContent = (id: string): ProductDetailData => {
-  const model = PRODUCT_MODELS.find((m) => m.id === id) || PRODUCT_MODELS[0];
-  return {
-    id: model.id,
-    hero: {
-      headlineLines: [
-        { text: model.model, color: 'brand' },
-        { text: 'POWER & RELIABILITY', color: 'white' },
-      ],
-      left: model.image,
-      middle: model.image,
-      right: model.image,
-      rider: model.image,
-    },
-    keyFeatures: DEFAULT_KEY_FEATURES,
-    storySplit: DEFAULT_STORY_SPLIT,
-    banners: DEFAULT_SPEC_BANNERS,
-    specBanners: DEFAULT_SPEC_BANNERS,
-    aestheticDesign: {
-      title: 'Aesthetic Design',
-      subtitle: 'Modern and sleek styling',
-      subtitleHighlight: 'Built for Performance',
-      backgroundImage: model.image,
-      images: [model.image, model.image],
-    },
-    reviews: [
-      {
-        id: 'rev-1',
-        author: 'Kofi Owusu',
-        rating: 5,
-        comment: 'Extremely reliable motorcycle, great fuel economy.',
-        content: 'Extremely reliable motorcycle, great fuel economy.',
-        date: 'Jan 2025',
-      },
-    ],
-    techSpecs: {
-      keySpecs: [
-        { label: 'MAX SPEED', value: 95, unit: 'KM/H' },
-        { label: 'FUEL TANK CAPACITY', value: 10, unit: 'L' },
-        { label: 'N.W', value: 110, unit: 'KG' },
-        { label: 'GROUND CLEARANCE', value: 165, unit: 'MM' },
-      ],
-      fullSpecs: [
-        { label: 'DISPLACEMENT(ML)', value: `${model.displacement || 110}cc` },
-        { label: 'ENGINE TYPE', value: '4-Stroke Single Cylinder' },
-        { label: 'COOLING', value: 'Air Cooled' },
-        { label: 'STARTER', value: 'Kick / Electric' },
-      ],
-    },
-    customSections: [],
-  };
-};
-
-export const getProductDetailData = getProductDetailContent;

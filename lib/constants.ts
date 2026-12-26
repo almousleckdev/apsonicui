@@ -43,14 +43,14 @@ export function getFooterSections(t: (key: string) => string): FooterSection[] {
       {
         label: t('products.proGroup'),
         subItems: [
-          { label: t('products.categories.proStreet'), href: '/products?category=pro-street' },
-          { label: t('products.categories.proOffroad'), href: '/products?category=pro-offroad' },
+          { label: t('products.categories.proStreet'), href: '/products?category=street&brand=apsonic-pro' },
+          { label: t('products.categories.proOffroad'), href: '/products?category=offroad&brand=apsonic-pro' },
         ],
       },
       {
         label: t('products.emotoGroup'),
         subItems: [
-          { label: t('products.categories.emotoTricycle'), href: '/products?category=emoto-tricycle' },
+          { label: t('products.categories.emotoTricycle'), href: '/products?category=tricycle&brand=apsonic-emoto' },
         ],
       },
     ],

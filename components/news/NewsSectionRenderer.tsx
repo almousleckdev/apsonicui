@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { bypassImageOptimizer } from '@/lib/media/safe-path';
 import { motion } from 'framer-motion';
 import { Quote, AlertCircle, ExternalLink } from 'lucide-react';
 import type { NewsSectionItem } from '@/lib/types/news';
@@ -100,7 +101,7 @@ export const NewsSectionRenderer: React.FC<NewsSectionRendererProps> = ({
               src={sec.mediaUrl}
               alt={sec.mediaAltText || caption || 'APSONIC Article Image'}
               fill
-              unoptimized
+              unoptimized={bypassImageOptimizer(sec.mediaUrl)}
               sizes="(max-width: 1200px) 100vw, 700px"
               className="object-cover"
             />

@@ -2,10 +2,10 @@
 
 import React, { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { CATEGORY_OPTIONS } from "@/lib/data/filters";
 import { getAvailableDisplacements } from "@/lib/data/product-models";
 import { BRANDS } from "@/lib/data/products";
-import type { ProductFilters as ProductFiltersType } from "@/lib/types/products";
+import type { ProductFilters as ProductFiltersType, ProductModel } from "@/lib/types/products";
+import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { motion, AnimatePresence } from "framer-motion";
@@ -43,9 +43,11 @@ function FilterOptionGroup<T extends string | number>({
             return (
               <button
                 key={String(opt.value)}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => onSelect(opt.value)}
                 className={cn(
-                  "relative px-4 py-1.5 rounded-full text-[12px] font-medium transition-all duration-200 cursor-pointer",
+                  "relative min-h-10 px-4 py-1.5 rounded-full text-[13px] sm:min-h-0 sm:text-[12px] font-medium transition-all duration-200 cursor-pointer",
                   isUppercase && "uppercase tracking-wide",
                   isActive
                     ? "bg-brand-green text-white shadow-sm"
@@ -71,11 +73,16 @@ function FilterOptionGroup<T extends string | number>({
 interface ProductFiltersProps {
   filters: ProductFiltersType;
   onFilterChange: (filters: ProductFiltersType) => void;
+  /** The product types on offer, already named in the visitor's language. */
+  typeOptions: FilterOption<string>[];
+  products: ProductModel[];
 }
 
 export const ProductFilters: React.FC<ProductFiltersProps> = ({
   filters,
   onFilterChange,
+  typeOptions,
+  products,
 }) => {
   const t = useTranslations("products");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -83,22 +90,15 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
     scrolledThreshold: 100,
   });
 
-  const categoryOptions = useMemo<FilterOption<string>[]>(
-    () =>
-      CATEGORY_OPTIONS.map((opt) => ({
-        value: opt.value,
-        label: opt.value === "" ? t("filterAll") : t(`categories.${opt.value}`),
-      })),
-    [t]
-  );
+  const categoryOptions = [{ value: "", label: t("filterAll") }, ...typeOptions];
 
-  const displacementOptions = useMemo<FilterOption<number>[]>(() => {
-    const displacements = getAvailableDisplacements();
-    return [
+  const displacementOptions = useMemo<FilterOption<number>[]>(
+    () => [
       { value: 0, label: t("filterAllDisp") },
-      ...displacements.map((d) => ({ value: d, label: d.toString() })),
-    ];
-  }, [t]);
+      ...getAvailableDisplacements(products).map((d) => ({ value: d, label: d.toString() })),
+    ],
+    [products, t]
+  );
 
   const brandOptions = useMemo<FilterOption<string>[]>(
     () => [
@@ -113,19 +113,19 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
       <div className="max-w-[1360px] mx-auto px-4 sm:px-10 pb-6">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 text-xs text-gray-400 mb-8" aria-label="Breadcrumb">
-          <span className="hover:text-gray-600 cursor-pointer">{t("breadcrumbHome")}</span>
+          <Link href="/" className="hover:text-gray-600">{t("breadcrumbHome")}</Link>
           <span>/</span>
-          <span className="hover:text-gray-600 cursor-pointer text-gray-900">{t("breadcrumbProducts")}</span>
+          <span className="text-gray-900" aria-current="page">{t("breadcrumbProducts")}</span>
         </nav>
       </div>
 
       {/* Sticky placeholder + filter bar */}
-      <div className={cn(isSticky ? (isExpanded ? "h-[500px] md:h-[400px]" : "h-[100px]") : "h-auto")}>
+      <div className={cn(isSticky ? "h-[100px]" : "h-auto")}>
         <div
           className={cn(
             "w-full transition-all duration-300 border-t border-transparent",
             isSticky
-              ? "fixed z-50 left-0 right-0 bg-white shadow-md py-6 border-gray-100"
+              ? "fixed z-50 left-0 right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white shadow-md py-6 border-gray-100"
               : "relative bg-white pb-10",
             isSticky && (showHeader ? "top-20" : "top-0")
           )}

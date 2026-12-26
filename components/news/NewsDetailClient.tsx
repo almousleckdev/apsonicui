@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import { bypassImageOptimizer } from '@/lib/media/safe-path';
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useLocale } from "next-intl";
@@ -32,7 +33,7 @@ export const NewsDetailClient: React.FC<NewsDetailClientProps> = ({
           fill
           priority
           loading="eager"
-          unoptimized
+          unoptimized={bypassImageOptimizer(item.thumbnail || "/images/logo/apsoniclogo.png")}
           sizes="100vw"
           className="object-cover opacity-45"
         />
@@ -79,7 +80,7 @@ export const NewsDetailClient: React.FC<NewsDetailClientProps> = ({
                   src={item.authorImage || "/images/logo/apsoniclogo.png"}
                   alt={item.authorName || "Author"}
                   fill
-                  unoptimized
+                  unoptimized={bypassImageOptimizer(item.authorImage || "/images/logo/apsoniclogo.png")}
                   sizes="48px"
                   className="object-cover"
                 />
@@ -147,7 +148,7 @@ export const NewsDetailClient: React.FC<NewsDetailClientProps> = ({
                               src={rec.thumbnail || "/images/logo/apsoniclogo.png"}
                               alt={rec.title}
                               fill
-                              unoptimized
+                              unoptimized={bypassImageOptimizer(rec.thumbnail || "/images/logo/apsoniclogo.png")}
                               sizes="96px"
                               className="object-cover group-hover:scale-105 transition-transform duration-300"
                             />

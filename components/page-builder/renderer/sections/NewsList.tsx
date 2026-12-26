@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { bypassImageOptimizer } from '@/lib/media/safe-path';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar } from 'lucide-react';
 import { newsService } from '@/services/news';
@@ -27,7 +28,7 @@ export function NewsList({ section, ctx }: SectionProps) {
           <li key={item.id}>
             <CmsLink href={`/news/${item.slug}`} className={cn('group flex h-full flex-col overflow-hidden rounded-2xl border transition-shadow hover:shadow-lg', dark ? 'border-white/15 bg-white/5' : 'border-zinc-100 bg-white text-zinc-900')}>
               <span className="relative block aspect-[16/10] bg-zinc-100">
-                {item.thumbnail && <Image src={item.thumbnail} alt="" fill unoptimized sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
+                {item.thumbnail && <Image src={item.thumbnail} alt="" fill unoptimized={bypassImageOptimizer(item.thumbnail)} sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
               </span>
               <span className="flex flex-1 flex-col p-6">
                 {bool(c, 'showDate', true) && (

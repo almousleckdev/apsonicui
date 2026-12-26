@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { shouldCompress, compressImage } from '@/lib/media/compress-image';
+import { shouldCompress, compressImage, visibleBounds } from '@/lib/media/compress-image';
 
 function makeFile(name: string, type: string, sizeBytes: number): File {
   return new File([new Uint8Array(sizeBytes)], name, { type });
@@ -45,7 +45,7 @@ describe('compressImage', () => {
   /**
    * Regression test: canvas.toBlob(..., 'image/jpeg') has no alpha channel, so re-encoding a
    * transparent PNG as JPEG silently flattens its removed background onto solid black. Anything
-   * that isn't already an opaque JPEG must stay PNG through this step.
+   * that isn't already an opaque JPEG must keep an alpha channel through this step.
    */
   function stubCanvas(outputBytes: number) {
     vi.stubGlobal(
@@ -61,13 +61,23 @@ describe('compressImage', () => {
     return toBlob;
   }
 
-  it('re-encodes a large PNG as PNG, not JPEG, so transparency survives', async () => {
+  it('re-encodes a large PNG as WebP, not JPEG, so transparency survives', async () => {
     const toBlob = stubCanvas(1_000_000);
     const file = makeFile('color-variant.png', 'image/png', 4_000_000);
 
     const result = await compressImage(file);
 
-    expect(toBlob.mock.calls[0][1]).toBe('image/png');
+    expect(toBlob.mock.calls[0][1]).toBe('image/webp');
+    expect(result.type).toBe('image/webp');
+    expect(result.name).toBe('color-variant.webp');
+  });
+
+  it('names the file by what the browser really produced when it cannot write WebP', async () => {
+    const toBlob = stubCanvas(1_000_000);
+    toBlob.mockImplementation((cb: (b: Blob | null) => void) => cb(new Blob([new Uint8Array(1_000_000)], { type: 'image/png' })));
+
+    const result = await compressImage(makeFile('color-variant.png', 'image/png', 4_000_000));
+
     expect(result.type).toBe('image/png');
     expect(result.name).toBe('color-variant.png');
   });
@@ -82,4 +92,18 @@ describe('compressImage', () => {
     expect(result.type).toBe('image/jpeg');
     expect(result.name).toBe('photo.jpg');
   });
+});
+
+describe('visibleBounds', () => {
+  const picture = (width: number, height: number, opaque: Array<[number, number, number]>) => {
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (const [x, y, alpha] of opaque) rgba[(y * width + x) * 4 + 3] = alpha;
+    return rgba;
+  };
+
+  it('finds the subject inside its empty border', () =>
+    expect(visibleBounds(picture(10, 8, [[2, 3, 255], [6, 5, 255]]), 10, 8)).toEqual({ x: 2, y: 3, width: 5, height: 3 }));
+  it('ignores invisible traces of a shadow', () =>
+    expect(visibleBounds(picture(10, 8, [[0, 7, 4], [4, 4, 200]]), 10, 8)).toEqual({ x: 4, y: 4, width: 1, height: 1 }));
+  it('returns null for an empty picture', () => expect(visibleBounds(picture(3, 3, []), 3, 3)).toBeNull());
 });

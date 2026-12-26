@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { ChevronDown, Globe } from 'lucide-react';
 import { COUNTRY_LIST, CountryInfo } from '@/lib/data/countries';
 
@@ -17,6 +18,7 @@ export const CountryPicker: React.FC<CountryPickerProps> = ({
   disabled = false,
   error,
 }) => {
+  const t = useTranslations("contact.form");
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const code = e.target.value;
     const found = COUNTRY_LIST.find((c) => c.code === code) || COUNTRY_LIST[0];
@@ -26,7 +28,7 @@ export const CountryPicker: React.FC<CountryPickerProps> = ({
   return (
     <div className="w-full">
       <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-zinc-500">
-        Country / 国家 <span className="text-brand-green font-extrabold">*</span>
+        {t("countryLabel")} <span className="text-brand-green font-extrabold">*</span>
       </label>
       <div className="relative">
         <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none z-10 text-sm">

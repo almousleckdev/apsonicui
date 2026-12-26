@@ -1,5 +1,7 @@
 import React from "react";
 import Image from "next/image";
+import { useLocale } from "next-intl";
+import { HERO_SLOGAN } from "@/lib/constants";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +22,7 @@ export const Logo: React.FC<LogoProps> = ({
     lg: { image: "h-7 w-auto", tagline: "text-sm mt-1" },
   };
 
+  const locale = useLocale();
   const currentSize = sizeClasses[size];
 
   return (
@@ -50,7 +53,7 @@ export const Logo: React.FC<LogoProps> = ({
             "font-medium transition-colors text-white/70 hidden sm:block text-center whitespace-nowrap",
           )}
         >
-          Good quality good life
+          {HERO_SLOGAN[locale as keyof typeof HERO_SLOGAN] ?? HERO_SLOGAN.en}
         </span>
       )}
     </Link>

@@ -161,7 +161,7 @@ export const RecommendedModels: React.FC<RecommendedModelsProps> = ({ className,
                   key={color.id}
                   onClick={() => handleColorSelect(color.image)}
                   className={cn(
-                    "relative p-0.5 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer border border-transparent",
+                    "relative p-0.5 w-6 h-6 rounded-full before:absolute before:-inset-[7px] before:content-[''] flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer border border-transparent",
                     isSelected && "border-zinc-500 scale-110"
                   )}
                   aria-label={`Select ${color.name}`}

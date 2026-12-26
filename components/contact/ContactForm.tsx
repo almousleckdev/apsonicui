@@ -95,7 +95,7 @@ export const ContactForm = () => {
         />
         <Input
           type="tel"
-          label="Phone Number"
+          label={t("phoneLabel")}
           placeholder={`${selectedCountry.dialCode} ...`}
           error={errors.phone?.message}
           disabled={isSubmitting}

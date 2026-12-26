@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
+import { NaturalImage } from "@/components/ui/NaturalImage";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { ProductAestheticContent } from "@/lib/data/product-detail";
 
@@ -24,7 +25,7 @@ export const ProductAestheticSection: React.FC<ProductAestheticSectionProps> = (
           the photo itself should actually read, not disappear under a near-opaque dark wash. */}
       {backgroundImage && (
         <div className="pointer-events-none absolute inset-0 z-0">
-          <Image src={backgroundImage} alt="" fill className="object-cover opacity-80" priority={false} />
+          <Image src={backgroundImage} alt="" fill sizes="100vw" className="object-cover opacity-80" priority={false} />
           <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/55 via-transparent to-zinc-950/70" />
         </div>
       )}
@@ -47,11 +48,11 @@ export const ProductAestheticSection: React.FC<ProductAestheticSectionProps> = (
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: reduceMotion ? 0 : i * 0.1 }}
             className="group relative w-full overflow-hidden"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary admin-uploaded aspect ratio */}
-            <img
+            <NaturalImage
               src={src}
               alt=""
-              className="block w-full h-auto transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="transition-transform duration-700 ease-out group-hover:scale-105"
             />
           </motion.div>
         ))}

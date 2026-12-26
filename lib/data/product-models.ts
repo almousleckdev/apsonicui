@@ -1,7 +1,6 @@
 import type { ProductModel, ProductFilters } from '@/lib/types/products';
 import type { ProductListItem } from '@/services/product';
-import { TWO_WHEELER_MODELS } from './models/two-wheelers';
-import { TRICYCLE_MODELS } from './models/tricycles';
+import { slugsForType, type CatalogCategory } from '@/lib/products/category-filter';
 
 /** The backend's product list shape, mapped to what the catalog grid/filters expect. */
 export const mapProductListItemsToModels = (items: ProductListItem[]): ProductModel[] =>
@@ -15,47 +14,24 @@ export const mapProductListItemsToModels = (items: ProductListItem[]): ProductMo
     brandId: p.brand || 'apsonic',
   }));
 
-export const PRODUCT_MODELS: ProductModel[] = [
-  ...TWO_WHEELER_MODELS,
-  ...TRICYCLE_MODELS,
-];
-
-export const getAvailableDisplacements = (): number[] => {
-  const set = new Set(
-    PRODUCT_MODELS.map((p) => p.displacement).filter((d): d is number => typeof d === 'number')
-  );
-  return Array.from(set).sort((a, b) => a - b);
-};
+/** Engine sizes that exist in the given products, smallest first. Products without one (0) are left out. */
+export const getAvailableDisplacements = (products: ProductModel[]): number[] =>
+  Array.from(new Set(products.map((p) => p.displacement).filter((d): d is number => typeof d === 'number' && d > 0)))
+    .sort((a, b) => a - b);
 
 export const filterProducts = (
-  productsOrFilters: ProductModel[] | ProductFilters,
-  optionalFilters?: ProductFilters
+  products: ProductModel[],
+  filters: ProductFilters,
+  categories: CatalogCategory[] = []
 ): ProductModel[] => {
-  let products: ProductModel[];
-  let filters: ProductFilters | undefined;
-
-  if (Array.isArray(productsOrFilters)) {
-    products = productsOrFilters;
-    filters = optionalFilters;
-  } else {
-    products = PRODUCT_MODELS;
-    filters = productsOrFilters;
-  }
-
-  if (!filters) return products;
-
-  const category = filters.selectedCategory || filters.category;
-  const displacement = filters.displacement;
-  const search = filters.searchQuery || filters.search;
+  const slugs = filters.type ? slugsForType(filters.type, categories) : null;
+  const q = filters.search?.trim().toLowerCase();
 
   return products.filter((p) => {
-    if (category && category !== 'all' && p.category !== category) return false;
-    if (displacement && p.displacement !== displacement) return false;
-    if (search) {
-      const q = search.toLowerCase();
-      const match = p.model.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
-      if (!match) return false;
-    }
+    if (slugs && !slugs.includes(p.category)) return false;
+    if (filters.brand && p.brand.toLowerCase() !== filters.brand) return false;
+    if (filters.displacement && p.displacement !== filters.displacement) return false;
+    if (q && !p.model.toLowerCase().includes(q) && !p.brand.toLowerCase().includes(q)) return false;
     return true;
   });
 };
