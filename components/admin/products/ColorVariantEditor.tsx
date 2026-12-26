@@ -74,6 +74,7 @@ export const ColorVariantEditor: React.FC<ColorVariantEditorProps> = ({
           <SectionImageUpload
             label={<T id="products.color.picture" />}
             description={<T id="products.color.pictureHint" />}
+            cutOut
             value={c.imageUrl}
             onChange={(url) => updateColor(i, 'imageUrl', url)}
           />

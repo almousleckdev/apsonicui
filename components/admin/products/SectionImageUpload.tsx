@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { AlertTriangle, Upload, X, Loader2 } from 'lucide-react';
 import { mediaService } from '@/services/media';
-import { hasSolidBackground } from '@/lib/media/compress-image';
+import { UnsupportedImageError, type BackgroundResult } from '@/lib/media/compress-image';
 import { useToast } from '@/components/ui/Toast';
 import { T } from '@/components/admin/T';
 import { useAdminText } from '@/context/AdminTextContext';
@@ -13,8 +13,9 @@ interface SectionImageUploadProps {
   value?: string;
   onChange: (url: string) => void;
   accept?: string;
-  /** For product cut-outs: removes the empty space around the bike so all models show at an even size,
-   *  and warns when the picture has a background of its own. */
+  /** For pictures of the bike alone: a plain background is removed, whatever the file type. */
+  cutOut?: boolean;
+  /** Removes the empty space around the bike so all models show at an even size. */
   trimTransparent?: boolean;
 }
 
@@ -24,36 +25,50 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
   value,
   onChange,
   accept = 'image/*,video/*',
+  cutOut = false,
   trimTransparent = false,
 }) => {
   const { toast } = useToast();
   const { t } = useAdminText();
   const [uploading, setUploading] = useState(false);
-  const [solidBackground, setSolidBackground] = useState(false);
+  const [background, setBackground] = useState<BackgroundResult | null>(null);
+  const [original, setOriginal] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const isVideo = value?.match(/\.(mp4|webm|ogg|mov)$/i) || value?.startsWith('data:video');
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const upload = async (file: File, removeBackground: boolean) => {
     setUploading(true);
     setProgress(0);
     try {
-      const res = await mediaService.uploadFile(file, setProgress, { trimTransparent });
+      let result: BackgroundResult | null = null;
+      const res = await mediaService.uploadFile(file, setProgress, {
+        trimTransparent,
+        removeBackground,
+        onBackground: (r) => { result = r; },
+      });
       if (res?.fileUrl) {
         onChange(res.fileUrl);
-        setSolidBackground(trimTransparent && (await hasSolidBackground(file)));
+        setBackground(result);
+        setOriginal(result === 'removed' ? file : null);
         toast.success(t('products.upload.done'));
       }
     } catch (err) {
-      toast.error(t('products.upload.failed', { reason: err instanceof Error ? err.message : String(err) }));
+      const reason = err instanceof UnsupportedImageError
+        ? t('products.upload.unsupported')
+        : err instanceof Error ? err.message : String(err);
+      toast.error(t('products.upload.failed', { reason }));
     } finally {
       setUploading(false);
       setProgress(null);
-      e.target.value = '';
     }
+  };
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) await upload(file, cutOut);
   };
 
   return (
@@ -110,7 +125,8 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
             type="button"
             onClick={() => {
               onChange('');
-              setSolidBackground(false);
+              setBackground(null);
+              setOriginal(null);
             }}
             className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-black/80 text-white rounded-full transition-opacity opacity-80 hover:opacity-100 shadow-md cursor-pointer"
             title={t('products.upload.remove')} aria-label={t('products.upload.remove')}
@@ -120,10 +136,23 @@ export const SectionImageUpload: React.FC<SectionImageUploadProps> = ({
         </div>
       )}
 
-      {value && solidBackground && (
+      {value && background === 'removed' && original && (
+        <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+          <span><T id="products.upload.backgroundRemoved" /></span>
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => upload(original, false)}
+            className="font-bold underline underline-offset-2 cursor-pointer disabled:opacity-50"
+          >
+            <T id="products.upload.keepBackground" />
+          </button>
+        </p>
+      )}
+      {value && background === 'kept' && (
         <p role="alert" className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span><T id="products.upload.solidBackground" /></span>
+          <span><T id="products.upload.backgroundKept" /></span>
         </p>
       )}
 

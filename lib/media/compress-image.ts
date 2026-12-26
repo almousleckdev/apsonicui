@@ -1,3 +1,5 @@
+import { removeFlatBackground } from './remove-background';
+
 const DEFAULT_MAX_DIMENSION = 1920;
 const DEFAULT_QUALITY = 0.82;
 /** Product cut-outs and pictures with lettering show compression sooner than photos do. */
@@ -15,6 +17,44 @@ export interface CompressImageOptions {
    * file with empty space around the bike would make it look smaller than the next one.
    */
   trimTransparent?: boolean;
+  /** Clears a plain background (white, black, any flat colour), so a JPG works as well as a transparent PNG. */
+  removeBackground?: boolean;
+  /** With removeBackground: 'clear' was transparent already, 'removed' was cleared, 'kept' is a scene left as it is. */
+  onBackground?: (result: BackgroundResult) => void;
+}
+
+export type BackgroundResult = 'clear' | 'removed' | 'kept';
+
+/** The browser cannot open this kind of picture, and neither can the website. */
+export class UnsupportedImageError extends Error {
+  constructor() {
+    super('This picture type cannot be opened by the browser. Please save it as JPG, PNG or WebP.');
+    this.name = 'UnsupportedImageError';
+  }
+}
+
+/** What the server stores and every browser shows. Anything else is converted first. */
+const WEB_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const OTHER_IMAGE_NAME = /\.(avif|bmp|heic|heif|ico|jfif|svg|tiff?)$/i;
+
+const isImage = (file: File) => file.type.startsWith('image/') || (!file.type && OTHER_IMAGE_NAME.test(file.name));
+
+/** Opens any picture this browser knows. SVG only loads through an <img>, where its scripts cannot run. */
+async function decode(file: File): Promise<{ source: CanvasImageSource; width: number; height: number }> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    return { source: bitmap, width: bitmap.width, height: bitmap.height };
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return { source: img, width: img.naturalWidth || 1200, height: img.naturalHeight || 1200 };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
 }
 
 export interface Bounds {
@@ -67,29 +107,6 @@ export function hasClearEdge(rgba: Uint8ClampedArray, width: number, height: num
   return false;
 }
 
-/**
- * Whether the picture has its own background (black, white, a scene) instead of a transparent one. Such a picture
- * shows as a solid box on a product card. False when it cannot be told, so nobody is warned without reason.
- */
-export async function hasSolidBackground(file: File): Promise<boolean> {
-  if (file.type === 'image/jpeg') return true; // the format cannot be transparent
-  if (file.type !== 'image/png' && file.type !== 'image/webp') return false;
-  if (typeof createImageBitmap !== 'function') return false;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 400 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return false;
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return !hasClearEdge(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
-  } catch {
-    return false;
-  }
-}
-
 /** True for a file compressImage will attempt to shrink. GIFs are skipped to preserve animation. */
 export function shouldCompress(file: File, minBytes = MIN_BYTES_TO_COMPRESS): boolean {
   if (!file.type.startsWith('image/')) return false;
@@ -103,46 +120,61 @@ export function shouldCompress(file: File, minBytes = MIN_BYTES_TO_COMPRESS): bo
  * to the original file untouched whenever compression doesn't apply, isn't supported, or fails.
  */
 export async function compressImage(file: File, options: CompressImageOptions = {}): Promise<File> {
-  // Only these can be transparent; a JPEG never has an empty border to cut.
-  const canTrim = Boolean(options.trimTransparent) && (file.type === 'image/png' || file.type === 'image/webp');
-  if (!canTrim && !shouldCompress(file)) return file;
+  if (!isImage(file)) return file;
+  const mustConvert = !WEB_TYPES.has(file.type);
+  const cutOut = Boolean(options.removeBackground);
+  const trim = Boolean(options.trimTransparent);
+  if (!mustConvert && !cutOut && !trim && !shouldCompress(file)) return file;
   if (typeof createImageBitmap !== 'function') return file;
 
   const maxDimension = options.maxDimension ?? DEFAULT_MAX_DIMENSION;
   const quality = options.quality ?? DEFAULT_QUALITY;
 
   try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
-    const width = Math.round(bitmap.width * scale);
-    const height = Math.round(bitmap.height * scale);
+    const picture = await decode(file);
+    const scale = Math.min(1, maxDimension / Math.max(picture.width, picture.height));
+    const width = Math.round(picture.width * scale);
+    const height = Math.round(picture.height * scale);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return file;
-    ctx.drawImage(bitmap, 0, 0, width, height);
+    ctx.drawImage(picture.source, 0, 0, width, height);
 
-    const trimmed = canTrim ? trimCanvas(canvas, ctx) : null;
-    if (!trimmed && !shouldCompress(file)) return file;
+    let removed = false;
+    if (cutOut) {
+      const pixels = ctx.getImageData(0, 0, width, height);
+      const clear = hasClearEdge(pixels.data, width, height);
+      if (!clear && removeFlatBackground(pixels.data, width, height)) {
+        ctx.putImageData(pixels, 0, 0);
+        removed = true;
+      }
+      options.onBackground?.(clear ? 'clear' : removed ? 'removed' : 'kept');
+    }
+
+    const trimmed = trim ? trimCanvas(canvas, ctx) : null;
+    const changed = removed || Boolean(trimmed) || mustConvert;
+    if (!changed && !shouldCompress(file)) return file;
     const output = trimmed ?? canvas;
 
     // JPEG has no alpha channel: re-encoding a transparent PNG as JPEG here would silently flatten
     // its removed background onto solid black before the file ever leaves the browser. Anything
     // that isn't already an opaque JPEG becomes WebP, which keeps transparency at a fraction of PNG's size.
-    const isJpeg = file.type === 'image/jpeg';
+    const asJpeg = file.type === 'image/jpeg' && !removed;
 
     const blob = await new Promise<Blob | null>((resolve) =>
-      output.toBlob(resolve, isJpeg ? 'image/jpeg' : 'image/webp', isJpeg ? quality : WEBP_QUALITY)
+      output.toBlob(resolve, asJpeg ? 'image/jpeg' : 'image/webp', asJpeg ? quality : WEBP_QUALITY)
     );
-    if (!blob || (!trimmed && blob.size >= file.size)) return file;
+    if (!blob || (!changed && blob.size >= file.size)) return file;
 
     // A browser that cannot write WebP (older Safari) hands back a PNG instead, so name the file by what it is.
     const extension = EXTENSIONS[blob.type];
     if (!extension) return file;
     return new File([blob], file.name.replace(/\.[^.]+$/, '') + extension, { type: blob.type });
   } catch {
+    if (mustConvert) throw new UnsupportedImageError();
     return file;
   }
 }

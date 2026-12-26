@@ -196,6 +196,7 @@ export const ProductFormContent: React.FC<ProductFormContentProps> = ({
             label={<T id="products.form.cover" />}
             description={<T id="products.form.coverHint" />}
             value={formData.coverImageUrl}
+            cutOut
             trimTransparent
             onChange={(url) => setFormData({ ...formData, coverImageUrl: url })}
           />
